@@ -2,7 +2,7 @@
 
 日期：2026-11-18。业务源码基线：`e46a372`。本机安装及锁定的 Tailwind 为 **4.3.3**。
 
-后续进度：[第一批整理与验证](web-tailwind-style-cleanup-batch-1.md)、[第二批视图整理与验证](web-tailwind-style-cleanup-batch-2.md)。本报告保留改造前的统计和位置，当前清单请重新运行扫描脚本。
+后续进度：[第一批整理与验证](web-tailwind-style-cleanup-batch-1.md)、[第二批视图整理与验证](web-tailwind-style-cleanup-batch-2.md)、[第三批标准尺寸归一](web-tailwind-style-cleanup-batch-3.md)。本报告保留改造前的统计和位置，当前清单请重新运行扫描脚本。
 
 ## 结论
 
