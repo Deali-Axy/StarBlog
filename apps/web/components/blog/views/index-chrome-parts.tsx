@@ -49,7 +49,7 @@ export function IndexFooterNav() {
 }
 export function IndexBackToTop() {
   const { t } = useI18n()
-  return <button type="button" className={"[&&]:ml-auto inline-flex items-center justify-center gap-3 min-h-9.5 cursor-pointer text-[.6875rem] [&:hover]:[text-decoration:underline] [&:hover]:underline-offset-4 max-[39.9375rem]:[&&]:w-full max-[39.9375rem]:[&&]:ml-0 max-[39.9375rem]:[&&]:justify-start"} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+  return <button type="button" className="ml-auto inline-flex min-h-9.5 cursor-pointer items-center justify-center gap-3 text-[.6875rem] [&:hover]:[text-decoration:underline] [&:hover]:underline-offset-4 max-[39.9375rem]:ml-0 max-[39.9375rem]:w-full max-[39.9375rem]:justify-start" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
     {t.backToTop}<ArrowUp className="size-4" aria-hidden="true" />
   </button>
 }

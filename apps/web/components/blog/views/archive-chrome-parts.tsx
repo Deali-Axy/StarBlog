@@ -31,7 +31,7 @@ export function ArchiveSiteNav() {
 }
 export function ArchiveHeaderTools() {
   const { t } = useI18n()
-  return <div className={"flex items-center gap-1 ml-auto shrink-0 [&&]:ml-0 max-[63.9375rem]:[&&]:ml-auto max-[39.9375rem]:gap-px"}>
+  return <div className="ml-0 flex shrink-0 items-center gap-1 max-[63.9375rem]:ml-auto max-[39.9375rem]:gap-px">
     <Link href={routes.search} className={"inline-flex items-center justify-center shrink-0 min-w-9.5 w-9.5 h-9.5 border-0 rounded-none p-0 text-inherit [background:transparent] [box-shadow:none] cursor-pointer tracking-[0] [&:hover]:bg-muted [&:hover]:text-foreground max-[39.9375rem]:min-w-8.5 max-[39.9375rem]:w-8.5 max-[39.9375rem]:h-9.5"} aria-label={t.searchPosts} title={t.searchPosts}><Search className="size-4" /></Link>
 
     <ThemeToggle iconOnly className={"inline-flex items-center justify-center shrink-0 min-w-9.5 w-9.5 h-9.5 border-0 rounded-none p-0 text-inherit [background:transparent] [box-shadow:none] cursor-pointer tracking-[0] [&:hover]:bg-muted [&:hover]:text-foreground max-[39.9375rem]:min-w-8.5 max-[39.9375rem]:w-8.5 max-[39.9375rem]:h-9.5"} />
@@ -49,7 +49,7 @@ export function ArchiveFooterNav() {
 }
 export function ArchiveBackToTop() {
   const { t } = useI18n()
-  return <button type="button" className={"inline-flex items-center justify-center gap-3 min-h-9.5 cursor-pointer text-[.6875rem] [&:hover]:[text-decoration:underline] [&:hover]:underline-offset-4 [&&]:[font:inherit] max-[39.9375rem]:[&&]:text-[.5625rem] max-[39.9375rem]:[&&]:min-h-7.5"} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+  return <button type="button" className="inline-flex min-h-9.5 cursor-pointer items-center justify-center gap-3 [font:inherit] [&:hover]:[text-decoration:underline] [&:hover]:underline-offset-4 max-[39.9375rem]:min-h-7.5 max-[39.9375rem]:text-[.5625rem]" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
     {t.backToTop}<ArrowUp className="size-4" aria-hidden="true" />
   </button>
 }
