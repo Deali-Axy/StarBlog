@@ -18,7 +18,7 @@ export function EditorialLinks({ links, t, site, form }: LinksViewProps) {
       <header className="grid gap-8 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_15rem] md:items-end md:gap-16">
         <div>
           <p className="mb-4 text-sm text-primary">{t.friendLinks}</p>
-          <h1 className="max-w-3xl font-heading text-4xl leading-tight tracking-tight sm:text-6xl sm:leading-tight">{copy.headline}</h1>
+          <h1 className="max-w-3xl font-heading text-4xl leading-tight tracking-tight sm:text-6xl">{copy.headline}</h1>
           <p className="mt-6 max-w-xl text-sm leading-7 text-muted-foreground">{copy.intro}</p>
         </div>
         <a href="#link-apply" className="group flex min-h-14 items-center justify-between gap-6 border-y border-primary/40 py-4 text-sm text-primary">
@@ -42,7 +42,7 @@ export function EditorialLinks({ links, t, site, form }: LinksViewProps) {
                 <a href={link.url} target="_blank" rel="noreferrer" className="group flex h-full flex-col py-6 transition-colors hover:bg-primary/5">
                   <div className="mb-6 flex items-center justify-between gap-4">
                     <span aria-hidden="true" className="grid size-11 place-items-center border border-primary/25 font-heading text-2xl text-primary italic transition-colors group-hover:border-primary">{Array.from(link.name.trim())[0]?.toUpperCase() || "＊"}</span>
-                    <span aria-hidden="true" className="font-mono text-[10px] text-muted-foreground">/ {String(index + 1).padStart(2, "0")}</span>
+                    <span aria-hidden="true" className="font-mono text-xs text-muted-foreground">/ {String(index + 1).padStart(2, "0")}</span>
                   </div>
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="font-heading text-xl leading-snug wrap-anywhere transition-colors group-hover:text-primary">{link.name}</h3>
@@ -92,7 +92,7 @@ export function EditorialLinks({ links, t, site, form }: LinksViewProps) {
               <ol className="mt-5 divide-y divide-border border-y border-border">
                 {t.linkRequirements.map((item, index) => (
                   <li key={item.title} className="flex gap-4 py-4">
-                    <span aria-hidden="true" className="pt-0.5 font-mono text-[10px] text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <span aria-hidden="true" className="pt-0.5 font-mono text-xs text-primary">{String(index + 1).padStart(2, "0")}</span>
                     <div><p className="text-sm font-medium">{item.title}</p><p className="mt-1 text-xs leading-6 text-muted-foreground">{item.detail}</p></div>
                   </li>
                 ))}

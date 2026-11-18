@@ -220,7 +220,7 @@ export function PhotoStudio({ initialPage, featured: featuredPhotos, children }:
           </div>
           <div className="col-span-2 flex items-center justify-between gap-2 lg:col-span-1 lg:justify-end lg:gap-4">
             <button type="button" onClick={() => void openRandom()} disabled={openingRandom || totalCount === 0} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-40" aria-label={t.randomPhoto}>
-              {openingRandom ? <LoaderCircle className="size-4 animate-spin" /> : <Shuffle className="size-4" />}<span className="hidden min-[400px]:inline">{t.randomPhoto}</span>
+              {openingRandom ? <LoaderCircle className="size-4 animate-spin" /> : <Shuffle className="size-4" />}<span className="hidden xs:inline">{t.randomPhoto}</span>
             </button>
             <div role="group" aria-label={t.photoView} className="flex rounded-xl bg-muted p-1">
               <ViewButton active={view === "masonry"} label={t.masonryView} onClick={() => setView("masonry")}><LayoutGrid className="size-4" /></ViewButton>

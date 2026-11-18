@@ -15,7 +15,7 @@ export function TagInterests({ items }: {
       {items.map((item) => {
         return (<Link key={item.id} className={"inline-flex min-h-11 items-center text-muted-foreground hover:text-primary rounded-full border border-border bg-card px-4"} href={routes.blogList({ categoryId: item.id })} style={{ fontSize: `${0.8125}rem` }}>
           {item.name}
-          <small className="ml-1 font-mono text-[11px]">{item.count}</small>
+          <small className="ml-1 font-mono text-xs">{item.count}</small>
         </Link>)
       })}
     </div>

@@ -11,12 +11,12 @@ export function SidebarTools() {
   const { t } = useI18n()
   const { effectiveMode, changeMode } = useHomeMode()
   const mounted = useSyncExternalStore(subscribeMounted, () => true, () => false)
-  return <div className={"flex items-center gap-0 sm:gap-2 min-[70rem]:mt-auto min-[70rem]:shrink-0 min-[70rem]:flex-col min-[70rem]:items-stretch min-[70rem]:gap-3 min-[70rem]:pt-8"}>
-    <Link href={routes.search} className={"inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-primary min-[70rem]:justify-start min-[70rem]:gap-2.5 min-[70rem]:border-b min-[70rem]:border-border min-[70rem]:text-xs"} aria-label={t.searchPosts}>
-      <Search aria-hidden="true" className="size-4" /><span className={"hidden min-[70rem]:block"}>{t.searchPosts}</span>
-      {<ArrowRight aria-hidden="true" className="ml-auto hidden size-3.5 min-[70rem]:block" />}
+  return <div className={"flex items-center gap-0 sm:gap-2 xl:mt-auto xl:shrink-0 xl:flex-col xl:items-stretch xl:gap-3 xl:pt-8"}>
+    <Link href={routes.search} className={"inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-primary xl:justify-start xl:gap-2.5 xl:border-b xl:border-border xl:text-xs"} aria-label={t.searchPosts}>
+      <Search aria-hidden="true" className="size-4" /><span className={"hidden xl:block"}>{t.searchPosts}</span>
+      {<ArrowRight aria-hidden="true" className="ml-auto hidden size-3.5 xl:block" />}
     </Link>
-    <div className="flex items-center min-[70rem]:justify-between">
+    <div className="flex items-center xl:justify-between">
       <button type="button" className="grid size-11 cursor-pointer place-items-center hover:text-primary" aria-label={t.switchTheme} title={t.switchTheme} onClick={() => changeMode((effectiveMode ?? (document.documentElement.classList.contains("dark") ? "dark" : "light")) === "dark" ? "light" : "dark")}>
         {mounted && effectiveMode === "light" ? <Moon aria-hidden="true" className="size-5" /> : <Sun aria-hidden="true" className="size-5" />}
       </button>

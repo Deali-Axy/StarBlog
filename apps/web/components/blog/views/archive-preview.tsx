@@ -15,9 +15,9 @@ export function ArchivePreview({ value, onValueChange, onCloseAutoFocus }: BlogP
   </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent aria-label={t.designPreview} side="top" align="end" sideOffset={12} collisionPadding={16} onCloseAutoFocus={onCloseAutoFocus} data-blog-preview-menu data-variant="studio" className={cn(blogThemeClassName("studio"), "z-50 w-[232px] max-w-[calc(100vw_-_32px)] p-2 border border-border bg-card text-foreground [box-shadow:0_8px_32px_#0003] outline-none rounded-[.5rem]")}>
-        <DropdownMenuLabel className={"pt-[8px] px-[10px] pb-[12px] text-[.625rem] text-muted-foreground tracking-[.08em]"}>{t.designPreview}</DropdownMenuLabel>
+        <DropdownMenuLabel className={"pt-2 px-2.5 pb-3 text-xs text-muted-foreground tracking-[.08em]"}>{t.designPreview}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={value} onValueChange={(value) => onValueChange(value as BlogVariant)}>
-          {BLOG_VARIANT_OPTIONS.map((option, index) => <DropdownMenuRadioItem key={option.id} value={option.id} className={"flex items-center gap-3 min-h-11 p-2.5 text-[.8125rem] cursor-pointer outline-none [&_small]:[font:10px_ui-monospace,_monospace] [&_small]:text-muted-foreground [&[data-state=checked]]:text-primary [&[data-highlighted]]:bg-accent [&[data-highlighted]]:text-foreground"}>
+          {BLOG_VARIANT_OPTIONS.map((option, index) => <DropdownMenuRadioItem key={option.id} value={option.id} className={"flex items-center gap-3 min-h-11 p-2.5 text-sm cursor-pointer outline-none [&_small]:font-mono [&_small]:text-xs [&_small]:font-normal [&_small]:leading-normal [&_small]:text-muted-foreground [&[data-state=checked]]:text-primary [&[data-highlighted]]:bg-accent [&[data-highlighted]]:text-foreground"}>
             <small aria-hidden="true">0{index + 1}</small>
             <span>{locale === "zh" ? option.labelZh : option.labelEn}</span>
             <DropdownMenuItemIndicator className={"inline-flex ml-auto"}><Check size={16} aria-hidden="true" /></DropdownMenuItemIndicator>

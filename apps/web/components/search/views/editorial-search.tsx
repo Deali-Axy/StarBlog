@@ -22,7 +22,7 @@ function SearchIllustration() {
       <StarMark className="absolute bottom-10 left-8 size-3 text-primary/60" />
       <span className="absolute top-1/2 left-1 size-1.5 rounded-full bg-primary/50" />
       <span className="absolute right-14 bottom-7 size-1 rounded-full bg-primary/50" />
-      <span className="absolute -bottom-3 font-mono text-[9px] tracking-[0.3em] text-muted-foreground">SEEK / FIND / READ</span>
+      <span className="absolute -bottom-3 font-mono text-xs tracking-[0.3em] text-muted-foreground">SEEK / FIND / READ</span>
     </div>
   )
 }
@@ -31,7 +31,7 @@ export function EditorialSearch({ keyword, page, results, searchFailed, topics, 
   const topicLinks = topics.map((topic) => (
     <Link key={topic.id} href={routes.blogList({ categoryId: topic.id })} className="group inline-flex items-center gap-3 rounded-md border border-border/80 bg-card/40 px-3.5 py-2.5 text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring">
       <span className="text-primary/60" aria-hidden="true">#</span><span>{topic.name}</span>
-      <span className="font-mono text-[10px] text-muted-foreground group-hover:text-primary">{topic.count.toString().padStart(2, "0")}</span>
+      <span className="font-mono text-xs text-muted-foreground group-hover:text-primary">{topic.count.toString().padStart(2, "0")}</span>
     </Link>
   ))
 
@@ -51,8 +51,8 @@ export function EditorialSearch({ keyword, page, results, searchFailed, topics, 
     <div className={cn(pageContainerClassName, "px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24")}>
       <section aria-labelledby="search-heading" className="grid items-center gap-10 pb-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 lg:pb-14">
         <div>
-          <p className="flex items-center gap-2.5 text-[10px] font-medium tracking-[0.2em] text-primary"><span className="h-px w-6 bg-primary/70" />{t.searchEyebrow}</p>
-          <h1 id="search-heading" className={cn(headingClassName, "mt-5 text-3xl leading-tight sm:text-5xl sm:leading-tight")}>{t.searchHeadline}</h1>
+          <p className="flex items-center gap-2.5 text-xs font-medium tracking-[0.2em] text-primary"><span className="h-px w-6 bg-primary/70" />{t.searchEyebrow}</p>
+          <h1 id="search-heading" className={cn(headingClassName, "mt-5 text-3xl leading-tight sm:text-5xl")}>{t.searchHeadline}</h1>
           <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">{t.searchDescription}</p>
           <div className="mt-8 sm:mt-9">{form}</div>
         </div>
@@ -62,7 +62,7 @@ export function EditorialSearch({ keyword, page, results, searchFailed, topics, 
         <div className="grid gap-10 border-t border-border/80 pt-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 lg:pt-10">
           <section aria-labelledby="search-results-heading">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-5">
-              <div className="min-w-0"><p className="text-[10px] tracking-[0.18em] text-muted-foreground">{t.searchResultsLabel}</p><h2 id="search-results-heading" className={cn(headingClassName, "mt-2 text-2xl wrap-anywhere")}>“{keyword}”</h2></div>
+              <div className="min-w-0"><p className="text-xs tracking-[0.18em] text-muted-foreground">{t.searchResultsLabel}</p><h2 id="search-results-heading" className={cn(headingClassName, "mt-2 text-2xl wrap-anywhere")}>“{keyword}”</h2></div>
               {!searchFailed && <p className="text-xs text-muted-foreground">{t.searchResultCount(results.length)}</p>}
             </div>
             {searchFailed || results.length === 0 ? (
@@ -80,11 +80,11 @@ export function EditorialSearch({ keyword, page, results, searchFailed, topics, 
                 {results.map((item, index) => (
                   <li key={item.id}>
                     <Link href={postHref(item)} className="group grid grid-cols-[1.5rem_minmax(0,1fr)_1rem] gap-3 py-7 focus-visible:outline-2 focus-visible:outline-ring sm:gap-4">
-                      <span className="pt-1 font-mono text-[10px] text-primary/70" aria-hidden="true">{String((page - 1) * pageSize + index + 1).padStart(2, "0")}</span>
+                      <span className="pt-1 font-mono text-xs text-primary/70" aria-hidden="true">{String((page - 1) * pageSize + index + 1).padStart(2, "0")}</span>
                       <div className="min-w-0">
                         <h3 className={cn(headingClassName, "text-xl leading-relaxed wrap-anywhere transition-colors group-hover:text-primary")}><HighlightedText text={item.highlightedTitle} /></h3>
                         <p className="mt-3 line-clamp-3 text-sm leading-7 wrap-anywhere text-muted-foreground"><HighlightedText text={snippetText(item.highlightedSnippet)} /></p>
-                        <p className="mt-4 flex items-center gap-2 text-[11px] text-muted-foreground"><span>{t.updated}</span><time dateTime={item.lastUpdateTime}>{formatDate(item.lastUpdateTime)}</time></p>
+                        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><span>{t.updated}</span><time dateTime={item.lastUpdateTime}>{formatDate(item.lastUpdateTime)}</time></p>
                       </div>
                       <ArrowUpRight className="mt-2 size-4 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
                     </Link>
@@ -114,15 +114,15 @@ export function EditorialSearch({ keyword, page, results, searchFailed, topics, 
           <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 lg:pt-12">
             <section aria-labelledby="search-recent-heading">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div><p className="mb-2 text-[10px] tracking-[0.18em] text-primary">RECENT ENTRIES</p><h2 id="search-recent-heading" className={cn(headingClassName, "text-2xl")}>{t.searchRecent}</h2></div>
+                <div><p className="mb-2 text-xs tracking-[0.18em] text-primary">RECENT ENTRIES</p><h2 id="search-recent-heading" className={cn(headingClassName, "text-2xl")}>{t.searchRecent}</h2></div>
                 <Link href={routes.blog} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">{t.allPosts}<ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>
               </div>
               <p className="mb-4 text-xs text-muted-foreground">{t.searchRecentHint}</p>
               {recent.length > 0 ? <ol className="divide-y divide-border/70 border-y border-border/70">{recent.map((post, index) => (
                 <li key={post.id}><Link href={postHref(post)} className="group grid grid-cols-[1.5rem_minmax(0,1fr)_1rem] items-center gap-3 py-5 focus-visible:outline-2 focus-visible:outline-ring sm:grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] sm:gap-4">
-                  <span className="font-mono text-[10px] text-primary/70" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="min-w-0"><p className="font-heading text-base leading-relaxed wrap-anywhere transition-colors group-hover:text-primary">{post.title}</p>{post.categoryName && <p className="mt-1.5 text-[11px] text-muted-foreground">{post.categoryName}</p>}<time dateTime={post.lastUpdateTime} className="mt-1.5 block text-[11px] text-muted-foreground sm:hidden">{formatDate(post.lastUpdateTime)}</time></div>
-                  <time dateTime={post.lastUpdateTime} className="hidden font-mono text-[10px] text-muted-foreground sm:block">{formatDate(post.lastUpdateTime)}</time>
+                  <span className="font-mono text-xs text-primary/70" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="min-w-0"><p className="font-heading text-base leading-relaxed wrap-anywhere transition-colors group-hover:text-primary">{post.title}</p>{post.categoryName && <p className="mt-1.5 text-xs text-muted-foreground">{post.categoryName}</p>}<time dateTime={post.lastUpdateTime} className="mt-1.5 block text-xs text-muted-foreground sm:hidden">{formatDate(post.lastUpdateTime)}</time></div>
+                  <time dateTime={post.lastUpdateTime} className="hidden font-mono text-xs text-muted-foreground sm:block">{formatDate(post.lastUpdateTime)}</time>
                   <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
                 </Link></li>
               ))}</ol> : <p className="border-y border-border/70 py-8 text-sm leading-7 text-muted-foreground">{recentFailed ? t.searchDiscoveryUnavailable : t.noPublishedPosts}</p>}

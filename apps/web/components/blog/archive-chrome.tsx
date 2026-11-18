@@ -7,8 +7,8 @@ export function ArchiveHeader() {
   const { t } = useI18n()
   const pathname = usePathname()
   return <header data-blog-header="studio" className={"sticky top-0 z-40 bg-card text-foreground [border-bottom:1px_solid_var(--border)]"}>
-    <div className={"flex items-stretch gap-6 w-[calc(100%_-_48px)] mx-auto min-h-16 max-[74.9375rem]:gap-4.5 max-[39.9375rem]:w-[calc(100%_-_32px)] max-[39.9375rem]:min-h-16 max-[39.9375rem]:gap-2 max-[23rem]:flex-wrap max-[23rem]:py-3"}>
-      <div className={"flex items-center gap-3.5 shrink-0 [&_>_span]:pl-3.5 [&_>_span]:[border-left:1px_solid_var(--border)] [&_>_span]:text-muted-foreground [&_>_span]:[font:9px_ui-monospace,_monospace] [&_>_span]:tracking-[.06em] max-[74.9375rem]:[&_>_span]:hidden"}><ArchiveHeaderWordmark /><span>{pathname === "/blog" ? t.archiveChromeIndex : t.archiveChromeReading}</span></div>
+    <div className={"flex items-stretch gap-6 w-[calc(100%_-_48px)] mx-auto min-h-16 max-xl:gap-4.5 max-sm:w-[calc(100%_-_32px)] max-sm:min-h-16 max-sm:gap-2 max-xs:flex-wrap max-xs:py-3"}>
+      <div className={"flex items-center gap-3.5 shrink-0 [&_>_span]:pl-3.5 [&_>_span]:[border-left:1px_solid_var(--border)] [&_>_span]:text-muted-foreground [&_>_span]:font-mono [&_>_span]:text-xs [&_>_span]:font-normal [&_>_span]:leading-normal [&_>_span]:tracking-[.06em] max-xl:[&_>_span]:hidden"}><ArchiveHeaderWordmark /><span>{pathname === "/blog" ? t.archiveChromeIndex : t.archiveChromeReading}</span></div>
       <ArchiveSiteNav />
       <ArchiveHeaderTools />
     </div>
@@ -19,8 +19,8 @@ export function ArchiveFooter() {
   const pathname = usePathname()
   if (pathname === routes.blog) return null
   return <footer data-blog-footer="studio" className="border-t border-border bg-card py-3.5">
-    <div className="flex flex-wrap items-center justify-between gap-4 w-[calc(100%_-_48px)] mx-auto [font:10px_ui-monospace,_monospace] max-[63.9375rem]:gap-3 max-[39.9375rem]:w-[calc(100%_-_32px)] max-[39.9375rem]:text-[.5625rem]">
-      <div className={"flex flex-wrap items-center gap-2.5 [&_>_span:first-child]:w-1.5 [&_>_span:first-child]:h-1.5 [&_>_span:first-child]:bg-primary [&_>_span:last-child]:text-muted-foreground [&_>_span:last-child]:ml-1.5 max-[39.9375rem]:w-full max-[39.9375rem]:gap-2"}><span aria-hidden="true" />{t.archiveWorkbench}<ArchiveCopyright /></div>
+    <div className="flex flex-wrap items-center justify-between gap-4 w-[calc(100%_-_48px)] mx-auto font-mono text-xs font-normal leading-normal max-lg:gap-3 max-sm:w-[calc(100%_-_32px)]">
+      <div className={"flex flex-wrap items-center gap-2.5 [&_>_span:first-child]:w-1.5 [&_>_span:first-child]:h-1.5 [&_>_span:first-child]:bg-primary [&_>_span:last-child]:text-muted-foreground [&_>_span:last-child]:ml-1.5 max-sm:w-full max-sm:gap-2"}><span aria-hidden="true" />{t.archiveWorkbench}<ArchiveCopyright /></div>
       <ArchiveFooterNav />
       <ArchiveBackToTop />
     </div>

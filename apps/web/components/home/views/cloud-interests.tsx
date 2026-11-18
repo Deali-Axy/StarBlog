@@ -17,7 +17,7 @@ export function CloudInterests({ items }: {
         const weight = item.count / max
         return (<Link key={item.id} className={"inline-flex min-h-11 items-center text-muted-foreground hover:text-primary"} href={routes.blogList({ categoryId: item.id })} style={{ fontSize: `${0.8 + weight * 0.45}rem` }}>
           {item.name}
-          <small className="ml-1 font-mono text-[11px]">{item.count}</small>
+          <small className="ml-1 font-mono text-xs">{item.count}</small>
         </Link>)
       })}
     </div>

@@ -12,8 +12,8 @@ export function ArchiveControlPanel() {
   const { searchDraft, setSearchDraft } = useBlogInteractions()
   const { t } = useI18n()
   const { query, href, navigate } = useBlogNavigation()
-  return <div className="flex items-center gap-3 max-[39.9375rem]:flex-wrap max-[39.9375rem]:gap-1">
-    <form action={routes.blog} method="get" className="flex min-w-0 flex-1 items-center gap-1 max-[39.9375rem]:basis-full" onSubmit={(event) => {
+  return <div className="flex items-center gap-3 max-sm:flex-wrap max-sm:gap-1">
+    <form action={routes.blog} method="get" className="flex min-w-0 flex-1 items-center gap-1 max-sm:basis-full" onSubmit={(event) => {
       event.preventDefault()
       navigate({ search: String(new FormData(event.currentTarget).get("search") ?? "").trim() || undefined })
     }}>
@@ -24,9 +24,9 @@ export function ArchiveControlPanel() {
       </div>
       <button type="submit" aria-label={t.search} title={t.search} className="flex size-9 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground cursor-pointer"><ArrowRight className="size-4" /></button>
     </form>
-    <div className="flex shrink-0 items-center gap-1 text-muted-foreground max-[39.9375rem]:w-full max-[39.9375rem]:justify-end max-[39.9375rem]:[&>button:first-child]:mr-auto">
+    <div className="flex shrink-0 items-center gap-1 text-muted-foreground max-sm:w-full max-sm:justify-end max-sm:[&>button:first-child]:mr-auto">
       <Select value={query.sortBy} onValueChange={(sortBy) => navigate({ sortBy: sortBy as BlogQuery["sortBy"] })}>
-        <SelectTrigger aria-label={t.sort} className={"min-w-25 border-0 rounded-sm bg-transparent shadow-none text-[.6875rem] text-muted-foreground hover:text-foreground"}><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={t.sort} className={"min-w-25 border-0 rounded-sm bg-transparent shadow-none text-xs text-muted-foreground hover:text-foreground"}><SelectValue /></SelectTrigger>
         <SelectContent position="popper" className={cn(blogThemeClassName("studio"), "bg-card")}>
           <SelectItem value="lastUpdateTime">{t.updated}</SelectItem>
           <SelectItem value="creationTime">{t.created}</SelectItem>

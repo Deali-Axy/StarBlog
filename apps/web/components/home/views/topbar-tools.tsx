@@ -16,7 +16,7 @@ export function TopbarTools() {
       <Search aria-hidden="true" className="size-4" /><span className={"hidden"}>{t.searchPosts}</span>
 
     </Link>
-    <div className="flex items-center min-[70rem]:justify-between">
+    <div className="flex items-center xl:justify-between">
       <button type="button" className="grid size-11 cursor-pointer place-items-center hover:text-primary" aria-label={t.switchTheme} title={t.switchTheme} onClick={() => changeMode((effectiveMode ?? (document.documentElement.classList.contains("dark") ? "dark" : "light")) === "dark" ? "light" : "dark")}>
         {mounted && effectiveMode === "light" ? <Moon aria-hidden="true" className="size-5" /> : <Sun aria-hidden="true" className="size-5" />}
       </button>

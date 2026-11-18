@@ -17,9 +17,9 @@ export function ArchivePaginationNav({ totalPages, totalCount, itemCount }: {
   const start = itemCount ? (page - 1) * pageSize + 1 : 0
   if(totalPages < 1 || page > totalPages)
     return null
-  return (<Pagination aria-label={t.articlePagination} className="m-0 flex flex-wrap items-center justify-between gap-2.5 border-t border-border bg-background px-[14px] py-[12px] font-mono max-[63.9375rem]:p-5 max-[39.9375rem]:px-[10px] max-[39.9375rem]:py-[16px]">
+  return (<Pagination aria-label={t.articlePagination} className="m-0 flex flex-wrap items-center justify-between gap-2.5 border-t border-border bg-background px-3.5 py-3 font-mono max-lg:p-5 max-sm:px-2.5 max-sm:py-4">
     <div className="flex flex-wrap items-center gap-2">
-      <p className="text-[.5625rem] text-muted-foreground">{t.resultRange(start, start + Math.max(0, itemCount - 1), totalCount)}</p>
+      <p className="text-xs text-muted-foreground">{t.resultRange(start, start + Math.max(0, itemCount - 1), totalCount)}</p>
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
         <span className="mr-1">{t.perPage}</span>
         {[6, 12, 24].map((size) => <BlogLink key={size} href={href({ pageSize: size })} aria-label={`${t.perPage} ${size}`} aria-current={pageSize === size ? "true" : undefined} className={cn("flex h-8 min-w-8 items-center justify-center rounded-md px-1.5", pageSize === size ? "bg-accent font-medium text-primary" : "hover:bg-muted")}>{size}</BlogLink>)}

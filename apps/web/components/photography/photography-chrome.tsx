@@ -25,7 +25,7 @@ export function PhotographyHeader() {
 
   return (
     <header className={"sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md"}>
-      <div className={cn(photoInsetClassName, "flex h-16 items-center gap-2 sm:h-[72px] lg:gap-8 max-[23rem]:h-auto max-[23rem]:flex-wrap max-[23rem]:py-3")}>
+      <div className={cn(photoInsetClassName, "flex h-16 items-center gap-2 sm:h-[72px] lg:gap-8 max-xs:h-auto max-xs:flex-wrap max-xs:py-3")}>
         <Link href={routes.home} className="flex shrink-0 items-center" aria-label={`${site.name} · ${t.home}`}>
           <SiteLogo />
         </Link>

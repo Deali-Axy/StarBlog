@@ -27,7 +27,7 @@ export function CoverHero({ locale, site, overview, photo, topPost }: HomeHeroPr
     <div className={cn("grid gap-10 py-9 md:pt-8 md:pb-10", hasVisual && "md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]")}>
       <div className="min-w-0">
         <div className="relative flex w-fit max-w-full items-start">
-          <h1 style={{ zoom: "var(--home-scale)" }} id="home-hero-name" className={cn(headingClassName, "-ml-[0.055em] text-[clamp(6rem,22vw,10rem)] leading-tight tracking-tighter wrap-anywhere md:text-[clamp(7rem,15vw,11.5rem)] data-[long-name=true]:text-[clamp(3.5rem,10vw,6rem)] min-[70rem]:[&:not([data-long-name=true])]:text-[clamp(5.5rem,13cqw,11.5rem)]")} data-long-name={Array.from(name).length > 3}>
+          <h1 style={{ zoom: "var(--home-scale)" }} id="home-hero-name" className={cn(headingClassName, "-ml-[0.055em] text-[clamp(6rem,22vw,10rem)] leading-tight tracking-tighter wrap-anywhere md:text-[clamp(7rem,15vw,11.5rem)] data-[long-name=true]:text-[clamp(3.5rem,10vw,6rem)] xl:[&:not([data-long-name=true])]:text-[clamp(5.5rem,13cqw,11.5rem)]")} data-long-name={Array.from(name).length > 3}>
             {name}
           </h1>
           <MoteMark className="mt-3 ml-3" />

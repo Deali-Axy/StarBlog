@@ -19,7 +19,7 @@ export function EditorialRss({ t, feedAddress }: RssViewProps) {
       <header className="grid gap-10 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_16rem] md:items-center md:gap-12">
         <div>
           <p className="mb-4 text-sm text-primary">{t.subscribe}</p>
-          <h1 className="font-heading text-4xl leading-tight tracking-tight whitespace-pre-line sm:text-6xl sm:leading-tight">{copy.headline}</h1>
+          <h1 className="font-heading text-4xl leading-tight tracking-tight whitespace-pre-line sm:text-6xl">{copy.headline}</h1>
           <p className="mt-6 max-w-xl text-sm leading-7 text-muted-foreground">{copy.intro}</p>
         </div>
         <div aria-hidden="true" className="relative mx-auto hidden size-60 items-center justify-center md:flex">
@@ -28,14 +28,14 @@ export function EditorialRss({ t, feedAddress }: RssViewProps) {
           <div className="absolute inset-10 rounded-full bg-primary/5" />
           <Rss className="relative size-20 stroke-1 text-primary" />
           <Asterisk className="absolute top-3 right-8 size-7 bg-background text-primary" />
-          <span className="absolute bottom-1 left-14 bg-background px-2 font-mono text-[10px] tracking-[0.2em] text-primary">STAY CURIOUS</span>
+          <span className="absolute bottom-1 left-14 bg-background px-2 font-mono text-xs tracking-[0.2em] text-primary">STAY CURIOUS</span>
         </div>
       </header>
 
       <section aria-labelledby="feed-address-title" className="border-y border-foreground bg-card px-5 py-7 sm:px-8 sm:py-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 id="feed-address-title" className="flex items-center gap-3 font-heading text-xl"><Rss aria-hidden="true" className="size-5 text-primary" />{copy.addressLabel}</h2>
-          <span className="border border-primary/30 px-2 py-1 font-mono text-[10px] tracking-widest text-primary">ATOM / XML</span>
+          <span className="border border-primary/30 px-2 py-1 font-mono text-xs tracking-widest text-primary">ATOM / XML</span>
         </div>
         <p className="mb-5 text-sm leading-7 text-muted-foreground">{t.rssHint}</p>
         {feedAddress}

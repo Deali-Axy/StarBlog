@@ -24,7 +24,7 @@ export function FolioCategoryTree({ categoryNodes, state, onSelect, className }:
         <BlogLink href={href({ categoryId: node.id })} onClick={onSelect} aria-current={selected ? "page" : undefined} className="min-w-0 flex-1 py-2" title={node.text}>
           <span className="block truncate">{node.text}</span>
         </BlogLink>
-        {node.tags?.[0] != null ? <span className="shrink-0 text-[11px] tabular-nums opacity-70">{node.tags[0]}</span> : null}
+        {node.tags?.[0] != null ? <span className="shrink-0 text-xs tabular-nums opacity-70">{node.tags[0]}</span> : null}
       </div>
       {hasChildren ? <CollapsibleContent>{node.nodes!.map((child) => nodeView(child, depth + 1))}</CollapsibleContent> : null}
     </Collapsible>)

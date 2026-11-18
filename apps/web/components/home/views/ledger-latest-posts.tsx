@@ -17,7 +17,7 @@ export function LedgerLatestPosts({ posts }: {
     <HomeSectionHeading id="home-latest-title" eyebrow={t.homeLooseLeaves} title={t.homeDeskLatestTitle} href={routes.blog} action={t.allPosts} />
     <div className="border-t border-foreground">
       {groups.map(group => <div key={group.year} className={"grid pt-6 not-first:mt-6 grid-cols-1 gap-5"}>
-        <div className={"flex text-[11px] text-muted-foreground flex-row items-baseline gap-3"}>
+        <div className={"flex text-xs text-muted-foreground flex-row items-baseline gap-3"}>
           <span>{t.updated}</span><strong className={"font-heading font-medium tracking-[-.04em] text-foreground text-2xl"}>{group.year || "—"}</strong>
         </div>
         <ul className="min-w-0">

@@ -12,21 +12,21 @@ export function IndexControlPanel() {
   const { searchDraft, setSearchDraft } = useBlogInteractions()
   const { t } = useI18n()
   const { query, href, navigate } = useBlogNavigation()
-  return <div className={"flex items-center gap-5 py-4 max-[39.9375rem]:flex-wrap max-[39.9375rem]:gap-1 max-[39.9375rem]:py-2.5"}>
-    <form action={routes.blog} method="get" className={"flex items-center gap-2 min-w-0 flex-1 max-[39.9375rem]:basis-full max-[39.9375rem]:[border-bottom:1px_solid_var(--border)]"} onSubmit={(event) => {
+  return <div className={"flex items-center gap-5 py-4 max-sm:flex-wrap max-sm:gap-1 max-sm:py-2.5"}>
+    <form action={routes.blog} method="get" className={"flex items-center gap-2 min-w-0 flex-1 max-sm:basis-full max-sm:[border-bottom:1px_solid_var(--border)]"} onSubmit={(event) => {
       event.preventDefault()
       navigate({ search: String(new FormData(event.currentTarget).get("search") ?? "").trim() || undefined })
     }}>
       {Object.entries(query).filter(([key, value]) => key !== "search" && key !== "page" && value !== undefined).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
-      <div className={"flex items-center gap-2.5 flex-1 min-w-0 [&_input]:min-w-0 [&_input]:w-full [&_input]:h-10 [&_input]:border-0 [&_input]:rounded-none [&_input]:[background:transparent] [&_input]:text-[.8125rem] [&_input]:outline-offset-2 [&_input::placeholder]:text-muted-foreground"}>
+      <div className={"flex items-center gap-2.5 flex-1 min-w-0 [&_input]:min-w-0 [&_input]:w-full [&_input]:h-10 [&_input]:border-0 [&_input]:rounded-none [&_input]:[background:transparent] [&_input]:text-sm [&_input]:outline-offset-2 [&_input::placeholder]:text-muted-foreground"}>
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input type="search" name="search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} aria-label={t.searchPosts} placeholder={t.searchTitle} />
       </div>
       <button type="submit" aria-label={t.search} title={t.search} className={"flex items-center justify-center w-10 h-10 shrink-0 cursor-pointer"}><ArrowRight className="size-5" /></button>
     </form>
-    <div className={"flex items-center gap-2 max-[39.9375rem]:w-full max-[39.9375rem]:justify-end max-[39.9375rem]:[&_>_:first-child]:mr-auto"}>
+    <div className={"flex items-center gap-2 max-sm:w-full max-sm:justify-end max-sm:[&_>_:first-child]:mr-auto"}>
       <Select value={query.sortBy} onValueChange={(sortBy) => navigate({ sortBy: sortBy as BlogQuery["sortBy"] })}>
-        <SelectTrigger aria-label={t.sort} className={"min-w-29 h-9 border-0 rounded-none [background:transparent] [box-shadow:none] text-[.6875rem]"}><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={t.sort} className={"min-w-29 h-9 border-0 rounded-none [background:transparent] [box-shadow:none] text-xs"}><SelectValue /></SelectTrigger>
         <SelectContent position="popper" className={cn(blogThemeClassName("library"), "bg-card")}>
           <SelectItem value="lastUpdateTime">{t.updated}</SelectItem>
           <SelectItem value="creationTime">{t.created}</SelectItem>

@@ -4,6 +4,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  /* Narrow-screen controls share one boundary below the default sm scale. */
+  --breakpoint-xs: 24rem;
+}
+
 @theme inline {
   /* Preserve the content widths shared with the blog list and its navigation. */
   --container-blog-folio: 75rem;

@@ -51,7 +51,7 @@ export function CatalogVariant({ categories }: {
               </span>
             </div>
             <h3 style={{ zoom: "var(--home-scale)" }} className={cn(headingClassName, "mt-6 font-heading text-3xl md:text-4xl")}>{active.name}</h3>
-            {active.description ? (<p style={{ zoom: "var(--home-scale)" }} className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-[0.95rem]">
+            {active.description ? (<p style={{ zoom: "var(--home-scale)" }} className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
               {active.description}
             </p>) : null}
           </div>

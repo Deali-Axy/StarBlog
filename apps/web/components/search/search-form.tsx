@@ -29,7 +29,7 @@ export function SearchForm({ search, hiddenFields }: SearchFormProps) {
       </div>
       <div id="search-help" className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
         <span>{t.searchScope}</span>
-        <span className="hidden items-center gap-1.5 sm:inline-flex">{t.searchShortcutBefore}<kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px]">/</kbd>{t.searchShortcutAfter}</span>
+        <span className="hidden items-center gap-1.5 sm:inline-flex">{t.searchShortcutBefore}<kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">/</kbd>{t.searchShortcutAfter}</span>
       </div>
       <p role="status" className="sr-only">{search.pending ? t.loadingPosts : ""}</p>
     </form>

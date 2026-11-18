@@ -18,6 +18,6 @@ export function Brand() {
   const { t } = useI18n()
   return <Link href={routes.home} className="inline-flex min-w-0 flex-col items-start gap-3" aria-label={`${site.name} · ${t.home}`}>
     <SiteLogo />
-    <span className="font-sans text-[9px] font-normal tracking-[.2em] text-muted-foreground">{t.homeCoverLabel}</span>
+    <span className="font-sans text-xs font-normal tracking-[.2em] text-muted-foreground">{t.homeCoverLabel}</span>
   </Link>
 }
