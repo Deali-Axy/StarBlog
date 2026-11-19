@@ -167,7 +167,11 @@ export interface CommentResponse {
   isNeedAudit: boolean
   reason?: string | null
   createdTime: string
+  displayName: string
+  /** @deprecated Prefer displayName; kept for compatibility. */
   anonymousUserName?: string | null
+  url?: string | null
+  authorKind: string
   comments?: CommentResponse[] | null
 }
 
@@ -176,9 +180,9 @@ export interface CommentCreateRequest {
   parentId?: string | null
   content: string
   userName: string
-  email: string
+  email?: string | null
   url?: string | null
-  emailOtp: string
+  notifyOnReply?: boolean
 }
 
 export interface CommentCreateResult {

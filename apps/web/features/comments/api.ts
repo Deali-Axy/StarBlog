@@ -17,13 +17,6 @@ export function useComments(postId: string) {
   })
 }
 
-export function useSendCommentOtp() {
-  return useMutation({
-    mutationFn: (email: string) =>
-      apiPost<{ message: string }>("/api/v1/comments/email-otp", undefined, { email }),
-  })
-}
-
 export function useCreateComment(postId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -33,5 +26,12 @@ export function useCreateComment(postId: string) {
         void queryClient.invalidateQueries({ queryKey: commentKeys.byPost(postId) })
       }
     },
+  })
+}
+
+export function useConfirmCommentNotification() {
+  return useMutation({
+    mutationFn: (token: string) =>
+      apiPost<{ message: string }>("/api/v1/comments/notification-subscription/confirm", { token }),
   })
 }

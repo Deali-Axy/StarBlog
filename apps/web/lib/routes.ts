@@ -11,6 +11,7 @@ export const routes = {
   about: "/about",
   links: "/links",
   rss: "/rss",
+  commentNotifyConfirm: "/comments/notify/confirm",
   post(idOrSlug: string) {
     return `/blog/${encodeURIComponent(idOrSlug)}`
   },
