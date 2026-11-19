@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using StarBlog.Api.Hosting.Authentication;
 using StarBlog.Api.Shared;
 
 namespace StarBlog.Api.Modules.Analytics;
@@ -9,7 +10,7 @@ namespace StarBlog.Api.Modules.Analytics;
 public static class AnalyticsEndpoints {
     public static IEndpointRouteBuilder MapAnalyticsEndpoints(this IEndpointRouteBuilder endpoints) {
         var records = endpoints.MapGroup("/api/v1/admin/visit-records")
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("admin")
             .WithGroupName("admin");
         records.MapGet("/", ListAsync);
@@ -17,7 +18,7 @@ public static class AnalyticsEndpoints {
         records.MapGet("/reports/daily-trends", DailyTrendAsync);
 
         endpoints.MapGet("/api/v1/admin/runtime/statistics", RuntimeAsync)
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("admin")
             .WithGroupName("admin");
         return endpoints;

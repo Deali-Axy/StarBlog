@@ -30,10 +30,17 @@ StarBlog.Api 的 Swagger UI 默认地址为 `http://localhost:5039/swagger`。�
 4. 只粘贴 Token 本身。Swagger 使用标准 HTTP Bearer 方案，会自动添加 `Bearer ` 前缀。
 5. 再调用 `/api/v1/admin/*` 等受保护接口。
 
+## 角色与重新登录
+
+管理接口使用授权策略 `Admin`，JWT 必须包含自定义 claim `role=admin`。读者令牌（`role=reader`）访问 `/api/v1/admin/*` 或文章写接口会返回 403。
+
+升级到带角色拆分的版本后，**已签发的旧 JWT 没有 `role` claim，管理端需重新登录**（令牌默认 7 天有效）。`GET /api/v1/users/me` 仍接受任意已认证用户，并在响应中返回 `role`。
+
 ## 常见问题
 
 - 访问 `/swagger` 仍返回“请先获取 JWT”：正在运行的仍是旧构建，请停止并重新启动 `StarBlog.Api`。
 - Swagger 可打开但管理接口返回 401：Token 缺失、过期，或粘贴时额外输入了 `Bearer `。
+- 升级后管理接口突然 403：旧令牌缺少 `role`；请重新调用 `POST /api/v1/auth/tokens` 登录。
 - 管理端首次打开直接显示登录而不是初始化：SQLite 的 `user` 表已经有记录；密码未知时使用上面的初始化脚本重置。
 - Vite 报 `ECONNREFUSED`：确认 API 正在 `http://localhost:5039` 监听，或通过 `VITE_API_PROXY_TARGET` 修改代理目标。
 

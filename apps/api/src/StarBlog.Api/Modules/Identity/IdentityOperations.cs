@@ -18,6 +18,7 @@ namespace StarBlog.Api.Modules.Identity;
 public sealed class IdentityOperations {
     public const string ClaimUserId = "user_id";
     public const string ClaimUserName = "user_name";
+    public const string ClaimRole = AuthClaimTypes.Role;
 
     private readonly StarBlogDbContext _db;
     private readonly PasswordProtector _passwordProtector;
@@ -53,8 +54,9 @@ public sealed class IdentityOperations {
     public static CurrentUserResponse? GetCurrentUser(ClaimsPrincipal principal) {
         var userId = principal.FindFirst(ClaimUserId)?.Value;
         var userName = principal.FindFirst(ClaimUserName)?.Value;
-        if (userId == null || userName == null) return null;
-        return new CurrentUserResponse { Id = userId, Name = userName };
+        var role = principal.FindFirst(ClaimRole)?.Value;
+        if (userId == null || userName == null || role == null) return null;
+        return new CurrentUserResponse { Id = userId, Name = userName, Role = role };
     }
 
     /// <summary>空库时创建首个管理员，并写入 host / default_render / is_init。</summary>
@@ -65,7 +67,8 @@ public sealed class IdentityOperations {
 
         var user = new User {
             Id = Guid.NewGuid().ToString("N"),
-            Name = request.Username.Trim()
+            Name = request.Username.Trim(),
+            Role = UserRoles.Admin
         };
         user.Password = _passwordProtector.Hash(user, request.Password);
         _db.Users.Add(user);
@@ -77,11 +80,13 @@ public sealed class IdentityOperations {
         return null;
     }
 
-    /// <summary>签发 HMAC-SHA256 JWT。</summary>
+    /// <summary>签发 HMAC-SHA256 JWT（含自定义 role claim）。部署后旧无 role 令牌需重新登录。</summary>
     public LoginTokenResponse GenerateLoginToken(User user) {
+        var role = string.IsNullOrWhiteSpace(user.Role) ? UserRoles.Admin : user.Role;
         var claims = new List<Claim> {
             new(ClaimUserId, user.Id),
             new(ClaimUserName, user.Name),
+            new(ClaimRole, role),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_auth.Jwt.Key));

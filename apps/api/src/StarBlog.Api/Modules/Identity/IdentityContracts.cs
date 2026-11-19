@@ -21,6 +21,9 @@ public sealed class LoginTokenResponse {
 public sealed class CurrentUserResponse {
     public required string Id { get; init; }
     public required string Name { get; init; }
+
+    /// <summary>站内角色：admin 或 reader。</summary>
+    public required string Role { get; init; }
 }
 
 /// <summary>首次初始化请求。仅在用户表为空时允许调用。</summary>

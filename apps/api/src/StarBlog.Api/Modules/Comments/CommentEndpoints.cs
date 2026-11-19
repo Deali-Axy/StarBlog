@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using StarBlog.Api.Hosting.Authentication;
 using StarBlog.Api.Shared;
 
 namespace StarBlog.Api.Modules.Comments;
@@ -15,7 +16,7 @@ public static class CommentEndpoints {
         comments.MapPost("/", Create).AllowAnonymous();
 
         var admin = endpoints.MapGroup("/api/v1/admin/comments")
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("comment")
             .WithGroupName("comment");
         admin.MapGet("/", ListAdmin);

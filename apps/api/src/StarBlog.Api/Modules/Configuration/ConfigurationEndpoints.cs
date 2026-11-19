@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using StarBlog.Api.Hosting.Authentication;
 using StarBlog.Api.Shared;
 
 namespace StarBlog.Api.Modules.Configuration;
@@ -10,7 +11,7 @@ public static class ConfigurationEndpoints {
     /// <summary>映射 /api/v1/admin/settings，按 key 标识资源。</summary>
     public static IEndpointRouteBuilder MapConfigurationEndpoints(this IEndpointRouteBuilder endpoints) {
         var group = endpoints.MapGroup("/api/v1/admin/settings")
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("admin")
             .WithGroupName("admin");
 

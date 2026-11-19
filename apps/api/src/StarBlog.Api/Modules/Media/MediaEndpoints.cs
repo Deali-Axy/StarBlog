@@ -1,5 +1,6 @@
 using EasyImageSharp;
 using Microsoft.AspNetCore.Mvc;
+using StarBlog.Api.Hosting.Authentication;
 using StarBlog.Api.Shared;
 
 namespace StarBlog.Api.Modules.Media;
@@ -13,11 +14,11 @@ public static class MediaEndpoints {
         photos.MapGet("/", ListAsync).AllowAnonymous();
         photos.MapGet("/{id}", GetAsync).AllowAnonymous();
         photos.MapGet("/{id}/thumbnail", GetThumbAsync).AllowAnonymous();
-        photos.MapPost("/", CreateAsync).RequireAuthorization().DisableAntiforgery();
-        photos.MapPut("/{id}", UpdateAsync).RequireAuthorization();
-        photos.MapDelete("/{id}", DeleteAsync).RequireAuthorization();
-        photos.MapPost("/{id}/featured-photo", SetFeaturedAsync).RequireAuthorization();
-        photos.MapDelete("/{id}/featured-photo", CancelFeaturedAsync).RequireAuthorization();
+        photos.MapPost("/", CreateAsync).RequireAuthorization(AuthPolicies.Admin).DisableAntiforgery();
+        photos.MapPut("/{id}", UpdateAsync).RequireAuthorization(AuthPolicies.Admin);
+        photos.MapDelete("/{id}", DeleteAsync).RequireAuthorization(AuthPolicies.Admin);
+        photos.MapPost("/{id}/featured-photo", SetFeaturedAsync).RequireAuthorization(AuthPolicies.Admin);
+        photos.MapDelete("/{id}/featured-photo", CancelFeaturedAsync).RequireAuthorization(AuthPolicies.Admin);
 
         endpoints.MapGet("/api/v1/featured-photos", GetFeaturedAsync)
             .AllowAnonymous()

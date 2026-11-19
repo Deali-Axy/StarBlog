@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using StarBlog.Api.Hosting.Authentication;
 using StarBlog.Api.Shared;
 
 namespace StarBlog.Api.Modules.Links;
@@ -14,7 +15,7 @@ public static class LinkEndpoints {
             .WithGroupName("link");
 
         var admin = endpoints.MapGroup("/api/v1/admin/links")
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("link")
             .WithGroupName("link");
         admin.MapGet("/", GetAll);
@@ -29,7 +30,7 @@ public static class LinkEndpoints {
             .WithGroupName("link");
 
         var requests = endpoints.MapGroup("/api/v1/admin/link-exchange-requests")
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("link")
             .WithGroupName("link");
         requests.MapGet("/", GetExchanges);

@@ -14,6 +14,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User> {
         builder.Property(user => user.Id).HasMaxLength(32);
         builder.Property(user => user.Name).HasMaxLength(64).IsRequired();
         builder.Property(user => user.Password).HasMaxLength(512).IsRequired();
+        builder.Property(user => user.Role).HasMaxLength(16).IsRequired().HasDefaultValue("admin");
         builder.HasIndex(user => user.Name).IsUnique();
     }
 }

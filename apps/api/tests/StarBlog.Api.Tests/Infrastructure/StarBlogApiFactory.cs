@@ -57,7 +57,14 @@ public sealed class StarBlogApiFactory : WebApplicationFactory<Program> {
     /// <summary>模拟匿名访问：测试认证方案默认始终登录，用此头跳过。</summary>
     public HttpClient CreateAnonymousClient() {
         var client = CreateClient();
-        client.DefaultRequestHeaders.Add("X-Test-Anonymous", "1");
+        client.DefaultRequestHeaders.Add(TestAuthHandler.AnonymousHeaderName, "1");
+        return client;
+    }
+
+    /// <summary>以指定站内角色访问（默认 CreateClient 为 admin）。</summary>
+    public HttpClient CreateClientWithRole(string role) {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeaderName, role);
         return client;
     }
 

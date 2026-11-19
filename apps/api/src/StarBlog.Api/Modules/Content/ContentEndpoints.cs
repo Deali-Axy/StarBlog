@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using StarBlog.Api.Hosting.Authentication;
 using StarBlog.Api.Shared;
 
 namespace StarBlog.Api.Modules.Content;
@@ -16,38 +17,38 @@ public static class ContentEndpoints {
         posts.MapGet("/{id}/translations", ListTranslations).AllowAnonymous();
         posts.MapGet("/{id}/translations/{language}", GetTranslation).AllowAnonymous();
         posts.MapGet("/{id}", GetPost).AllowAnonymous();
-        posts.MapPost("/", CreatePost).RequireAuthorization();
-        posts.MapPut("/{id}", UpdatePost).RequireAuthorization();
-        posts.MapPut("/{id}/cover", SetCover).RequireAuthorization();
-        posts.MapDelete("/{id}", DeletePost).RequireAuthorization();
-        posts.MapPost("/imports", ImportMarkdown).RequireAuthorization().DisableAntiforgery();
-        posts.MapPost("/{id}/images", UploadImage).RequireAuthorization().DisableAntiforgery();
-        posts.MapPost("/{id}/featured-post", FeaturePost).RequireAuthorization();
-        posts.MapPut("/{id}/top-placement", TopPost).RequireAuthorization();
-        posts.MapPost("/{id}/translations", Translate).RequireAuthorization();
+        posts.MapPost("/", CreatePost).RequireAuthorization(AuthPolicies.Admin);
+        posts.MapPut("/{id}", UpdatePost).RequireAuthorization(AuthPolicies.Admin);
+        posts.MapPut("/{id}/cover", SetCover).RequireAuthorization(AuthPolicies.Admin);
+        posts.MapDelete("/{id}", DeletePost).RequireAuthorization(AuthPolicies.Admin);
+        posts.MapPost("/imports", ImportMarkdown).RequireAuthorization(AuthPolicies.Admin).DisableAntiforgery();
+        posts.MapPost("/{id}/images", UploadImage).RequireAuthorization(AuthPolicies.Admin).DisableAntiforgery();
+        posts.MapPost("/{id}/featured-post", FeaturePost).RequireAuthorization(AuthPolicies.Admin);
+        posts.MapPut("/{id}/top-placement", TopPost).RequireAuthorization(AuthPolicies.Admin);
+        posts.MapPost("/{id}/translations", Translate).RequireAuthorization(AuthPolicies.Admin);
 
         var categories = endpoints.MapGroup("/api/v1/categories").WithTags("blog").WithGroupName("blog");
         categories.MapGet("/", ListCategories).AllowAnonymous();
         categories.MapGet("/tree", CategoryTree).AllowAnonymous();
         categories.MapGet("/word-cloud", WordCloud).AllowAnonymous();
-        categories.MapPost("/", CreateCategory).RequireAuthorization();
-        categories.MapPut("/{id:int}", UpdateCategory).RequireAuthorization();
-        categories.MapDelete("/{id:int}", DeleteCategory).RequireAuthorization();
-        categories.MapPost("/{id:int}/featured-category", FeatureCategory).RequireAuthorization();
+        categories.MapPost("/", CreateCategory).RequireAuthorization(AuthPolicies.Admin);
+        categories.MapPut("/{id:int}", UpdateCategory).RequireAuthorization(AuthPolicies.Admin);
+        categories.MapDelete("/{id:int}", DeleteCategory).RequireAuthorization(AuthPolicies.Admin);
+        categories.MapPost("/{id:int}/featured-category", FeatureCategory).RequireAuthorization(AuthPolicies.Admin);
 
         var channels = endpoints.MapGroup("/api/v1/admin/publication-channels")
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("admin")
             .WithGroupName("admin");
         channels.MapGet("/", ListChannels);
         channels.MapPost("/", SaveChannel);
 
         endpoints.MapPost("/api/v1/admin/posts/{postId}/publications", PreparePublication)
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("admin")
             .WithGroupName("admin");
         endpoints.MapPost("/api/v1/admin/publications/{id}/deliveries", DeliverPublication)
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Admin)
             .WithTags("admin")
             .WithGroupName("admin");
         return endpoints;

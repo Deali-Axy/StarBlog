@@ -634,6 +634,14 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("password");
 
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("admin")
+                        .HasColumnName("role");
+
                     b.HasKey("Id")
                         .HasName("pk_user");
 
