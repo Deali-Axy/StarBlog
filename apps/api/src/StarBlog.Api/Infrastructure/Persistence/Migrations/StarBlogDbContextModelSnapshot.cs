@@ -190,6 +190,14 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("reason");
 
+                    b.Property<string>("ThreadRootId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("")
+                        .HasColumnName("thread_root_id");
+
                     b.Property<DateTime>("UpdatedTime")
                         .HasColumnType("TEXT")
                         .HasColumnName("updated_time");
@@ -223,6 +231,12 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PostId")
                         .HasDatabaseName("ix_comment_post_id");
+
+                    b.HasIndex("PostId", "Visible")
+                        .HasDatabaseName("ix_comment_post_id_visible");
+
+                    b.HasIndex("PostId", "ThreadRootId", "CreatedTime")
+                        .HasDatabaseName("ix_comment_post_id_thread_root_id_created_time");
 
                     b.ToTable("comment", (string)null);
                 });

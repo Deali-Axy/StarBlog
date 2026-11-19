@@ -10,6 +10,9 @@ public sealed class Comment {
     public List<Comment> Replies { get; set; } = [];
     public string PostId { get; set; } = string.Empty;
 
+    /// <summary>讨论根 ID。顶层等于自身 Id；回复等于祖先根 Id。</summary>
+    public string ThreadRootId { get; set; } = string.Empty;
+
     /// <summary>遗留匿名用户 FK；新评论恒为 null。</summary>
     public string? AnonymousUserId { get; set; }
     public AnonymousUser? AnonymousUser { get; set; }

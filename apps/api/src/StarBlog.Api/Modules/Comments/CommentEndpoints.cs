@@ -11,7 +11,8 @@ public static class CommentEndpoints {
     public static IEndpointRouteBuilder MapCommentEndpoints(this IEndpointRouteBuilder endpoints) {
         var comments = endpoints.MapGroup("/api/v1/comments").WithTags("comment").WithGroupName("comment");
         comments.MapGet("/", ListPublic).AllowAnonymous();
-        comments.MapGet("/by-post/{postId}", Tree).AllowAnonymous();
+        comments.MapGet("/by-post/{postId}", ThreadsByPost).AllowAnonymous();
+        comments.MapGet("/threads/{rootId}/replies", ThreadReplies).AllowAnonymous();
         comments.MapPost("/", Create).AllowAnonymous();
         comments.MapPost("/notification-subscription", Subscribe).AllowAnonymous();
         comments.MapPost("/notification-subscription/confirm", ConfirmSubscription).AllowAnonymous();
@@ -42,8 +43,24 @@ public static class CommentEndpoints {
         CancellationToken cancellationToken = default) =>
         operations.GetPagedAsync(page, pageSize, postId, adminMode: true, cancellationToken);
 
-    private static Task<IReadOnlyList<CommentResponse>> Tree(string postId, CommentOperations operations, CancellationToken cancellationToken) =>
-        operations.GetTreeAsync(postId, cancellationToken);
+    private static Task<CommentThreadsResponse> ThreadsByPost(
+        string postId,
+        CommentOperations operations,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] int replyLimit = CommentOperations.DefaultReplyPreviewLimit,
+        CancellationToken cancellationToken = default) =>
+        operations.GetThreadsByPostAsync(postId, page, pageSize, replyLimit, cancellationToken);
+
+    private static async Task<IResult> ThreadReplies(
+        string rootId,
+        CommentOperations operations,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default) {
+        var result = await operations.GetThreadRepliesAsync(rootId, page, pageSize, cancellationToken);
+        return result == null ? HttpErrors.NotFound($"讨论 {rootId} 不存在") : Results.Ok(result);
+    }
 
     private static async Task<IResult> Create(
         [FromBody] CommentCreateRequest request,

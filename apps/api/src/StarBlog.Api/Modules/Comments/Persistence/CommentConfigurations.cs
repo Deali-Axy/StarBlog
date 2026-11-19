@@ -11,6 +11,7 @@ public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment> {
         builder.HasKey(comment => comment.Id);
         builder.Property(comment => comment.Id).HasMaxLength(32);
         builder.Property(comment => comment.PostId).HasMaxLength(32).IsRequired();
+        builder.Property(comment => comment.ThreadRootId).HasMaxLength(32).IsRequired().HasDefaultValue("");
         builder.Property(comment => comment.DisplayName).HasMaxLength(64).IsRequired().HasDefaultValue("匿名");
         builder.Property(comment => comment.ContactEmail).HasMaxLength(256);
         builder.Property(comment => comment.Url).HasMaxLength(512);
@@ -18,6 +19,8 @@ public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment> {
         builder.Property(comment => comment.AuthorKind).HasMaxLength(16).IsRequired().HasDefaultValue(CommentAuthorKinds.Guest);
         builder.Property(comment => comment.Content).IsRequired();
         builder.HasIndex(comment => comment.PostId);
+        builder.HasIndex(comment => new { comment.PostId, comment.Visible });
+        builder.HasIndex(comment => new { comment.PostId, comment.ThreadRootId, comment.CreatedTime });
         builder.HasOne(comment => comment.Parent)
             .WithMany(comment => comment.Replies)
             .HasForeignKey(comment => comment.ParentId)

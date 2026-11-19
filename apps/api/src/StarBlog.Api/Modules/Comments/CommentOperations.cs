@@ -71,12 +71,162 @@ public sealed class CommentOperations {
         };
     }
 
-    public async Task<IReadOnlyList<CommentResponse>> GetTreeAsync(string postId, CancellationToken cancellationToken) {
-        var comments = await _db.Comments.AsNoTracking()
-            .Include(comment => comment.AnonymousUser)
+    public const int DefaultReplyPreviewLimit = 20;
+
+    /// <summary>按文章拉取两级线程（根分页 + 每根预览扁平 replies + 墓碑）。</summary>
+    public async Task<CommentThreadsResponse> GetThreadsByPostAsync(
+        string postId,
+        int page,
+        int pageSize,
+        int replyLimit = DefaultReplyPreviewLimit,
+        CancellationToken cancellationToken = default) {
+        page = Paging.NormalizePage(page);
+        pageSize = Paging.NormalizePageSize(pageSize);
+        replyLimit = Math.Clamp(replyLimit, 1, 100);
+
+        var publicCommentCount = await _db.Comments.AsNoTracking()
+            .CountAsync(comment => comment.PostId == postId && comment.Visible, cancellationToken);
+
+        var visibles = await _db.Comments.AsNoTracking()
             .Where(comment => comment.PostId == postId && comment.Visible)
+            .OrderBy(comment => comment.CreatedTime)
             .ToListAsync(cancellationToken);
-        return BuildTree(comments, null);
+
+        var neededRootIds = visibles
+            .Select(comment => string.IsNullOrWhiteSpace(comment.ThreadRootId) ? comment.Id : comment.ThreadRootId)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        var roots = neededRootIds.Count == 0
+            ? []
+            : await _db.Comments.AsNoTracking()
+                .Where(comment => neededRootIds.Contains(comment.Id))
+                .ToListAsync(cancellationToken);
+
+        var missingRootIds = neededRootIds.Except(roots.Select(root => root.Id), StringComparer.Ordinal).ToList();
+        foreach (var missingId in missingRootIds) {
+            // Orphaned visible reply whose root row is gone: synthesize a tombstone shell.
+            roots.Add(new Comment {
+                Id = missingId,
+                ThreadRootId = missingId,
+                PostId = postId,
+                DisplayName = "已隐藏评论",
+                Visible = false,
+                CreatedTime = visibles.Where(item => item.ThreadRootId == missingId).Select(item => item.CreatedTime).DefaultIfEmpty(_clock.Now).Min()
+            });
+        }
+
+        var parentIds = visibles
+            .Select(comment => comment.ParentId)
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Cast<string>()
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var lookupIds = parentIds.Concat(neededRootIds).Distinct(StringComparer.Ordinal).ToList();
+        var nameLookup = await _db.Comments.AsNoTracking()
+            .Where(comment => lookupIds.Contains(comment.Id))
+            .Select(comment => new { comment.Id, comment.DisplayName, comment.Visible })
+            .ToListAsync(cancellationToken);
+        var displayNames = nameLookup.ToDictionary(
+            item => item.Id,
+            item => string.IsNullOrWhiteSpace(item.DisplayName)
+                ? (item.Visible ? "匿名" : "已隐藏用户")
+                : item.DisplayName,
+            StringComparer.Ordinal);
+        foreach (var visible in visibles) {
+            displayNames[visible.Id] = string.IsNullOrWhiteSpace(visible.DisplayName) ? "匿名" : visible.DisplayName;
+        }
+
+        var orderedRoots = roots
+            .OrderByDescending(root => root.CreatedTime)
+            .ThenByDescending(root => root.Id, StringComparer.Ordinal)
+            .ToList();
+        var totalThreads = orderedRoots.Count;
+        var pageRoots = orderedRoots.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+        var items = pageRoots.Select(root => {
+            var rootId = root.Id;
+            var threadReplies = visibles
+                .Where(comment =>
+                    string.Equals(
+                        string.IsNullOrWhiteSpace(comment.ThreadRootId) ? comment.Id : comment.ThreadRootId,
+                        rootId,
+                        StringComparison.Ordinal)
+                    && !string.Equals(comment.Id, rootId, StringComparison.Ordinal))
+                .OrderBy(comment => comment.CreatedTime)
+                .ThenBy(comment => comment.Id, StringComparer.Ordinal)
+                .ToList();
+            var replyTotal = threadReplies.Count;
+            var preview = threadReplies.Take(replyLimit)
+                .Select(reply => CommentResponse.From(
+                    reply,
+                    replyToDisplayName: ResolveReplyToDisplayName(reply.ParentId, displayNames)))
+                .ToList();
+            var placeholder = !root.Visible;
+            return CommentResponse.From(
+                root,
+                placeholder: placeholder,
+                replies: preview.Count == 0 ? null : preview,
+                replyTotalCount: replyTotal,
+                hasMoreReplies: replyTotal > preview.Count);
+        }).ToList();
+
+        return new CommentThreadsResponse {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalThreads,
+            TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalThreads / (double)pageSize),
+            PublicCommentCount = publicCommentCount
+        };
+    }
+
+    /// <summary>分页加载某讨论下的扁平回复。</summary>
+    public async Task<PageResult<CommentResponse>?> GetThreadRepliesAsync(
+        string rootId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default) {
+        page = Paging.NormalizePage(page);
+        pageSize = Paging.NormalizePageSize(pageSize);
+
+        var root = await _db.Comments.AsNoTracking().FirstOrDefaultAsync(comment => comment.Id == rootId, cancellationToken);
+        if (root == null) {
+            var hasVisibleChildren = await _db.Comments.AsNoTracking()
+                .AnyAsync(comment => comment.ThreadRootId == rootId && comment.Visible, cancellationToken);
+            if (!hasVisibleChildren) return null;
+        }
+
+        var query = _db.Comments.AsNoTracking()
+            .Where(comment => comment.ThreadRootId == rootId && comment.Visible && comment.Id != rootId)
+            .OrderBy(comment => comment.CreatedTime)
+            .ThenBy(comment => comment.Id);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+        var parentIds = items.Select(item => item.ParentId).Where(id => !string.IsNullOrWhiteSpace(id)).Cast<string>().Distinct().ToList();
+        var names = await _db.Comments.AsNoTracking()
+            .Where(comment => parentIds.Contains(comment.Id))
+            .Select(comment => new { comment.Id, comment.DisplayName, comment.Visible })
+            .ToListAsync(cancellationToken);
+        var displayNames = names.ToDictionary(
+            item => item.Id,
+            item => string.IsNullOrWhiteSpace(item.DisplayName)
+                ? (item.Visible ? "匿名" : "已隐藏用户")
+                : item.DisplayName,
+            StringComparer.Ordinal);
+
+        return new PageResult<CommentResponse> {
+            Items = items.Select(item => CommentResponse.From(item, ResolveReplyToDisplayName(item.ParentId, displayNames))).ToList(),
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = total
+        };
+    }
+
+    private static string? ResolveReplyToDisplayName(string? parentId, IReadOnlyDictionary<string, string> displayNames) {
+        if (string.IsNullOrWhiteSpace(parentId)) return null;
+        return displayNames.TryGetValue(parentId, out var name) ? name : "已隐藏用户";
     }
 
     /// <summary>
@@ -100,10 +250,33 @@ public sealed class CommentOperations {
         var displayName = request.UserName.Trim();
         var contactEmail = NormalizeEmail(request.Email);
         var url = NormalizeUrl(request.Url);
+        var parentId = string.IsNullOrWhiteSpace(request.ParentId) ? null : request.ParentId.Trim();
+        string threadRootId;
+        string? replyToDisplayName = null;
+        if (parentId == null) {
+            threadRootId = string.Empty; // filled with Id after allocation
+        }
+        else {
+            var parent = await _db.Comments.AsNoTracking()
+                .FirstOrDefaultAsync(item => item.Id == parentId, cancellationToken);
+            if (parent == null) return (null, "父评论不存在", StatusCodes.Status400BadRequest, "父评论不存在");
+            if (!string.Equals(parent.PostId, request.PostId.Trim(), StringComparison.Ordinal)) {
+                return (null, "父评论不属于该文章", StatusCodes.Status400BadRequest, "父评论不属于该文章");
+            }
+
+            threadRootId = string.IsNullOrWhiteSpace(parent.ThreadRootId) ? parent.Id : parent.ThreadRootId;
+            replyToDisplayName = parent.Visible
+                ? (string.IsNullOrWhiteSpace(parent.DisplayName) ? "匿名" : parent.DisplayName)
+                : "已隐藏用户";
+        }
+
+        var commentId = Guid.NewGuid().ToString("N")[..16];
+        if (parentId == null) threadRootId = commentId;
 
         var comment = new Comment {
-            Id = Guid.NewGuid().ToString("N")[..16],
-            ParentId = string.IsNullOrWhiteSpace(request.ParentId) ? null : request.ParentId.Trim(),
+            Id = commentId,
+            ParentId = parentId,
+            ThreadRootId = threadRootId,
             PostId = request.PostId.Trim(),
             AnonymousUserId = null,
             UserId = userId,
@@ -139,7 +312,7 @@ public sealed class CommentOperations {
         }
 
         await _db.SaveChangesAsync(cancellationToken);
-        return (CommentResponse.From(comment), null, StatusCodes.Status200OK, message);
+        return (CommentResponse.From(comment, replyToDisplayName), null, StatusCodes.Status200OK, message);
     }
 
     /// <summary>创建或轮转订阅确认邮件。</summary>
@@ -291,28 +464,4 @@ public sealed class CommentOperations {
         await _outbox.EnqueueEmailAsync(subject, body.ToString(), parentDisplay, subscription.Email, $"comment-reply:{reply.Id}", cancellationToken);
     }
 
-    private static List<CommentResponse> BuildTree(List<Comment> comments, string? parentId) {
-        return comments
-            .Where(comment => comment.ParentId == parentId)
-            .Select(comment => {
-                var response = CommentResponse.From(comment);
-                var children = BuildTree(comments, comment.Id);
-                return new CommentResponse {
-                    Id = response.Id,
-                    ParentId = response.ParentId,
-                    PostId = response.PostId,
-                    Content = response.Content,
-                    Visible = response.Visible,
-                    IsNeedAudit = response.IsNeedAudit,
-                    Reason = response.Reason,
-                    CreatedTime = response.CreatedTime,
-                    DisplayName = response.DisplayName,
-                    AnonymousUserName = response.AnonymousUserName,
-                    Url = response.Url,
-                    AuthorKind = response.AuthorKind,
-                    Comments = children.Count == 0 ? null : children
-                };
-            })
-            .ToList();
-    }
 }

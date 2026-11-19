@@ -3,10 +3,11 @@ using StarBlog.Api.Modules.Comments.Domain;
 
 namespace StarBlog.Api.Modules.Comments;
 
-/// <summary>评论对外契约。</summary>
+/// <summary>评论对外契约（两级线程：根 + 扁平 replies）。</summary>
 public sealed class CommentResponse {
     public required string Id { get; init; }
     public string? ParentId { get; init; }
+    public required string ThreadRootId { get; init; }
     public required string PostId { get; init; }
     public required string Content { get; init; }
     public bool Visible { get; init; }
@@ -22,28 +23,76 @@ public sealed class CommentResponse {
 
     public string? Url { get; init; }
     public required string AuthorKind { get; init; }
+
+    /// <summary>被回复评论 ID（等于 ParentId）。</summary>
+    public string? ReplyToId { get; init; }
+
+    /// <summary>被回复者展示名；父隐藏时为「已隐藏用户」。</summary>
+    public string? ReplyToDisplayName { get; init; }
+
+    /// <summary>父评论被隐藏时的墓碑占位。</summary>
+    public bool Placeholder { get; init; }
+
+    /// <summary>该根下可见回复总数（含未在本页展开的）。</summary>
+    public int ReplyTotalCount { get; init; }
+
+    /// <summary>是否还有更多回复可分页加载。</summary>
+    public bool HasMoreReplies { get; init; }
+
+    /// <summary>扁平回复列表（仅根节点填充）。</summary>
+    public List<CommentResponse>? Replies { get; init; }
+
+    /// <summary>已废弃的嵌套树字段；恒为 null。</summary>
     public List<CommentResponse>? Comments { get; init; }
 
-    public static CommentResponse From(Comment comment, bool includeReplies = false) {
-        var displayName = !string.IsNullOrWhiteSpace(comment.DisplayName)
-            ? comment.DisplayName
-            : comment.AnonymousUser?.Name ?? "匿名";
+    public static CommentResponse From(
+        Comment comment,
+        string? replyToDisplayName = null,
+        bool placeholder = false,
+        IEnumerable<CommentResponse>? replies = null,
+        int replyTotalCount = 0,
+        bool hasMoreReplies = false) {
+        var displayName = placeholder
+            ? "已隐藏评论"
+            : !string.IsNullOrWhiteSpace(comment.DisplayName)
+                ? comment.DisplayName
+                : comment.AnonymousUser?.Name ?? "匿名";
+        var threadRootId = string.IsNullOrWhiteSpace(comment.ThreadRootId) ? comment.Id : comment.ThreadRootId;
         return new CommentResponse {
             Id = comment.Id,
             ParentId = comment.ParentId,
+            ThreadRootId = threadRootId,
             PostId = comment.PostId,
-            Content = comment.Content,
+            Content = placeholder ? string.Empty : comment.Content,
             Visible = comment.Visible,
             IsNeedAudit = comment.IsNeedAudit,
-            Reason = comment.Reason,
+            Reason = placeholder ? null : comment.Reason,
             CreatedTime = comment.CreatedTime,
             DisplayName = displayName,
             AnonymousUserName = displayName,
-            Url = comment.Url ?? comment.AnonymousUser?.Url,
+            Url = placeholder ? null : comment.Url ?? comment.AnonymousUser?.Url,
             AuthorKind = string.IsNullOrWhiteSpace(comment.AuthorKind) ? CommentAuthorKinds.Guest : comment.AuthorKind,
-            Comments = includeReplies ? comment.Replies.Select(reply => From(reply, true)).ToList() : null
+            ReplyToId = comment.ParentId,
+            ReplyToDisplayName = replyToDisplayName,
+            Placeholder = placeholder,
+            ReplyTotalCount = replyTotalCount,
+            HasMoreReplies = hasMoreReplies,
+            Replies = replies?.ToList(),
+            Comments = null
         };
     }
+}
+
+/// <summary>按文章拉取的两级线程分页结果。</summary>
+public sealed class CommentThreadsResponse {
+    public required IReadOnlyList<CommentResponse> Items { get; init; }
+    public int Page { get; init; }
+    public int PageSize { get; init; }
+    public int TotalCount { get; init; }
+    public int TotalPages { get; init; }
+
+    /// <summary>帖内 Visible==true 的评论行数（含墓碑线程下的可见回复）。</summary>
+    public int PublicCommentCount { get; init; }
 }
 
 /// <summary>发表评论。邮箱可选；勾选通知时邮箱必填。</summary>
