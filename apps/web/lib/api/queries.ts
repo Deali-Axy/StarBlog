@@ -4,6 +4,7 @@ import type {
   CategoryNodeResponse,
   CategoryWordCloudItem,
   CommentResponse,
+  CommentThreadsResponse,
   HomeResponse,
   LinkResponse,
   ListPhotosQuery,
@@ -142,10 +143,25 @@ export async function getAdjacentPhoto(id: string, direction: "next" | "previous
   }
 }
 
-export function getCommentsByPost(postId: string) {
-  return apiGet<CommentResponse[]>(
+export function getCommentsByPost(postId: string, params?: { page?: number; pageSize?: number; replyLimit?: number }) {
+  return apiGet<CommentThreadsResponse>(
     `/api/v1/comments/by-post/${encodeURIComponent(postId)}`,
-    undefined,
+    {
+      page: params?.page ?? 1,
+      pageSize: params?.pageSize ?? 50,
+      replyLimit: params?.replyLimit ?? 20,
+    },
+    noStore,
+  )
+}
+
+export function getCommentThreadReplies(rootId: string, params?: { page?: number; pageSize?: number }) {
+  return apiGet<PageResult<CommentResponse>>(
+    `/api/v1/comments/threads/${encodeURIComponent(rootId)}/replies`,
+    {
+      page: params?.page ?? 1,
+      pageSize: params?.pageSize ?? 20,
+    },
     noStore,
   )
 }

@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { useComments, useCreateComment } from "@/features/comments/api"
+import { useComments, useCreateComment, useLoadMoreReplies } from "@/features/comments/api"
 import { ApiError, type CommentResponse } from "@/lib/api/types"
 import { formatDate } from "@/lib/format"
 import { getAuthorInitials } from "@/lib/site"
@@ -63,24 +63,93 @@ function saveProfile(profile: StoredProfile) {
   window.dispatchEvent(new Event("starblog-comment-profile"))
 }
 
-function countComments(nodes: CommentResponse[]): number {
-  return nodes.reduce((sum, node) => sum + 1 + countComments(node.comments ?? []), 0)
-}
-
 function commentDisplayName(comment: CommentResponse, fallback: string) {
+  if (comment.placeholder) return fallback
   return comment.displayName || comment.anonymousUserName || fallback
 }
 
-function CommentItem({
+function ReplyBody({
   comment,
   onReply,
+  hiddenLabel,
 }: {
   comment: CommentResponse
   onReply: (comment: CommentResponse) => void
+  hiddenLabel: string
 }) {
   const { t } = useI18n()
   const name = commentDisplayName(comment, t.anonymous)
   const pending = !comment.visible || comment.isNeedAudit
+  return (
+    <div className="flex gap-3">
+      <Avatar className="size-8">
+        <AvatarFallback>{getAuthorInitials(name)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium">{name}</p>
+          {comment.replyToDisplayName ? (
+            <span className="text-xs text-muted-foreground">
+              {t.replyTo} @{comment.replyToDisplayName === "已隐藏用户" ? hiddenLabel : comment.replyToDisplayName}
+            </span>
+          ) : null}
+          {pending ? <Badge variant="secondary">{t.pending}</Badge> : null}
+          <span className="text-xs text-muted-foreground">{formatDate(comment.createdTime, "YYYY-MM-DD HH:mm")}</span>
+        </div>
+        <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{comment.content}</p>
+        {!pending ? (
+          <Button variant="ghost" size="sm" className="mt-1 h-7 px-2 text-xs" onClick={() => onReply(comment)}>
+            <Reply />
+            {t.reply}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function ThreadItem({
+  thread,
+  pendingReplies,
+  onReply,
+}: {
+  thread: CommentResponse
+  pendingReplies: CommentResponse[]
+  onReply: (comment: CommentResponse) => void
+}) {
+  const { t } = useI18n()
+  const loadMore = useLoadMoreReplies(thread.id)
+  const [extraReplies, setExtraReplies] = useState<CommentResponse[]>([])
+  const [page, setPage] = useState(1)
+
+  const serverReplies = thread.replies ?? []
+  const mergedReplies = useMemo(() => {
+    const byId = new Map<string, CommentResponse>()
+    for (const reply of [...serverReplies, ...extraReplies, ...pendingReplies]) {
+      byId.set(reply.id, reply)
+    }
+    return [...byId.values()].sort((a, b) => a.createdTime.localeCompare(b.createdTime))
+  }, [serverReplies, extraReplies, pendingReplies])
+
+  const name = commentDisplayName(thread, t.hiddenComment)
+  const pendingRoot = !thread.placeholder && (!thread.visible || thread.isNeedAudit)
+  const hasMore = Boolean(thread.hasMoreReplies) && extraReplies.length + serverReplies.length < (thread.replyTotalCount ?? 0)
+
+  async function handleLoadMore() {
+    const nextPage = page + 1
+    try {
+      const result = await loadMore.mutateAsync(nextPage)
+      setExtraReplies((items) => {
+        const seen = new Set(items.map((item) => item.id))
+        for (const reply of serverReplies) seen.add(reply.id)
+        return [...items, ...result.items.filter((item) => !seen.has(item.id))]
+      })
+      setPage(nextPage)
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : t.commentsLoadFailed)
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex gap-3">
@@ -90,33 +159,48 @@ function CommentItem({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium">{name}</p>
-            {comment.url ? (
-              <a
-                href={comment.url}
-                target="_blank"
-                rel="nofollow ugc noopener noreferrer"
-                className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-              >
-                {comment.url.replace(/^https?:\/\//i, "")}
-              </a>
+            {thread.placeholder ? <Badge variant="outline">{t.hiddenComment}</Badge> : null}
+            {pendingRoot ? <Badge variant="secondary">{t.pending}</Badge> : null}
+            {!thread.placeholder ? (
+              <span className="text-xs text-muted-foreground">{formatDate(thread.createdTime, "YYYY-MM-DD HH:mm")}</span>
             ) : null}
-            {pending ? <Badge variant="secondary">{t.pending}</Badge> : null}
-            <span className="text-xs text-muted-foreground">{formatDate(comment.createdTime, "YYYY-MM-DD HH:mm")}</span>
           </div>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{comment.content}</p>
-          {!pending ? (
-            <Button variant="ghost" size="sm" className="mt-1 h-7 px-2 text-xs" onClick={() => onReply(comment)}>
-              <Reply />
-              {t.reply}
-            </Button>
-          ) : null}
+          {!thread.placeholder ? (
+            <>
+              {thread.url ? (
+                <a
+                  href={thread.url}
+                  target="_blank"
+                  rel="nofollow ugc noopener noreferrer"
+                  className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                >
+                  {thread.url.replace(/^https?:\/\//i, "")}
+                </a>
+              ) : null}
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{thread.content}</p>
+              {!pendingRoot ? (
+                <Button variant="ghost" size="sm" className="mt-1 h-7 px-2 text-xs" onClick={() => onReply(thread)}>
+                  <Reply />
+                  {t.reply}
+                </Button>
+              ) : null}
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">{t.hiddenComment}</p>
+          )}
         </div>
       </div>
-      {comment.comments && comment.comments.length > 0 ? (
+
+      {mergedReplies.length > 0 ? (
         <div className="ml-6 space-y-4 border-l border-border/70 pl-4">
-          {comment.comments.map((child) => (
-            <CommentItem key={child.id} comment={child} onReply={onReply} />
+          {mergedReplies.map((reply) => (
+            <ReplyBody key={reply.id} comment={reply} onReply={onReply} hiddenLabel={t.hiddenComment} />
           ))}
+          {hasMore ? (
+            <Button type="button" variant="outline" size="sm" disabled={loadMore.isPending} onClick={() => void handleLoadMore()}>
+              {t.loadMoreReplies}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -139,8 +223,32 @@ function useCommentSession({ postId }: { postId: string }) {
   const [replyTo, setReplyTo] = useState<CommentResponse | null>(null)
   const [pending, setPending] = useState<CommentResponse[]>([])
 
-  const tree = useMemo(() => [...(commentsQuery.data ?? []), ...pending], [commentsQuery.data, pending])
-  const total = countComments(tree)
+  const threads = commentsQuery.data?.items ?? []
+  const publicCommentCount = commentsQuery.data?.publicCommentCount ?? 0
+
+  const pendingByRoot = useMemo(() => {
+    const map = new Map<string, CommentResponse[]>()
+    const publishedIds = new Set<string>()
+    for (const thread of threads) {
+      publishedIds.add(thread.id)
+      for (const reply of thread.replies ?? []) publishedIds.add(reply.id)
+    }
+    for (const item of pending) {
+      if (publishedIds.has(item.id)) continue
+      const rootId = item.threadRootId || item.parentId || item.id
+      const list = map.get(rootId) ?? []
+      list.push(item)
+      map.set(rootId, list)
+    }
+    return map
+  }, [pending, threads])
+
+  const pendingRoots = useMemo(() => {
+    const publishedIds = new Set(threads.map((thread) => thread.id))
+    return pending.filter((item) => !item.parentId && !publishedIds.has(item.id))
+  }, [pending, threads])
+
+  const displayThreads = useMemo(() => [...threads, ...pendingRoots], [threads, pendingRoots])
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -170,10 +278,11 @@ function useCommentSession({ postId }: { postId: string }) {
         toast.message(t.notifyOnReply, { description: t.notifyOnReplyHint })
       }
       if (!result.comment.visible || result.comment.isNeedAudit) {
-        setPending((items) => [result.comment, ...items])
+        setPending((items) => [result.comment, ...items.filter((item) => item.id !== result.comment.id)])
         toast.message(t.pending, { description: t.commentPending })
       } else {
         toast.success(t.commentPublished)
+        setPending((items) => items.filter((item) => item.id !== result.comment.id))
       }
     } catch (error) {
       toast.error(locale === "zh" && error instanceof ApiError ? error.message : t.publishFailed)
@@ -194,8 +303,9 @@ function useCommentSession({ postId }: { postId: string }) {
     setNotifyOnReply,
     replyTo,
     setReplyTo,
-    tree,
-    total,
+    displayThreads,
+    pendingByRoot,
+    publicCommentCount,
     handleSubmit,
   }
 }
@@ -229,8 +339,9 @@ export function CommentSection() {
     setNotifyOnReply,
     replyTo,
     setReplyTo,
-    tree,
-    total,
+    displayThreads,
+    pendingByRoot,
+    publicCommentCount,
     handleSubmit,
   } = session
 
@@ -246,7 +357,7 @@ export function CommentSection() {
         <h2 id="article-comments-title" className={cn(headingClassName, "text-xl")}>
           {t.discussion}
         </h2>
-        <span className="text-sm text-muted-foreground">{t.commentCount(total)}</span>
+        <span className="text-sm text-muted-foreground">{t.commentCount(publicCommentCount)}</span>
       </div>
       <div className="space-y-8">
         <form data-comment-form className="space-y-3" onSubmit={handleSubmit}>
@@ -319,14 +430,22 @@ export function CommentSection() {
 
         {commentsQuery.isLoading ? (
           <p className="text-sm text-muted-foreground">{t.loadingComments}</p>
-        ) : tree.length === 0 ? (
+        ) : commentsQuery.isError ? (
+          <div className="flex flex-col items-center gap-3 py-8">
+            <p className="text-sm text-destructive">{t.commentsLoadFailed}</p>
+            <Button type="button" variant="outline" onClick={() => void commentsQuery.refetch()}>
+              {t.retry}
+            </Button>
+          </div>
+        ) : displayThreads.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">{t.noDiscussion}</p>
         ) : (
           <div className="space-y-6">
-            {tree.map((comment) => (
-              <CommentItem
-                key={comment.id}
-                comment={comment}
+            {displayThreads.map((thread) => (
+              <ThreadItem
+                key={thread.id}
+                thread={thread}
+                pendingReplies={pendingByRoot.get(thread.id) ?? []}
                 onReply={(target) => {
                   setReplyTo(target)
                   setExpanded(true)

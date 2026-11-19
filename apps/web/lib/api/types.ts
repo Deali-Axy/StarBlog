@@ -161,6 +161,7 @@ export interface CategoryWordCloudItem {
 export interface CommentResponse {
   id: string
   parentId?: string | null
+  threadRootId: string
   postId: string
   content: string
   visible: boolean
@@ -172,7 +173,24 @@ export interface CommentResponse {
   anonymousUserName?: string | null
   url?: string | null
   authorKind: string
+  replyToId?: string | null
+  replyToDisplayName?: string | null
+  placeholder?: boolean
+  replyTotalCount?: number
+  hasMoreReplies?: boolean
+  /** Flat replies under a thread root. */
+  replies?: CommentResponse[] | null
+  /** @deprecated Nested tree removed; always null. */
   comments?: CommentResponse[] | null
+}
+
+export interface CommentThreadsResponse {
+  items: CommentResponse[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  publicCommentCount: number
 }
 
 export interface CommentCreateRequest {

@@ -14,7 +14,7 @@ const controlClassName = "inline-flex min-h-11 cursor-pointer items-center justi
 
 export function ArticleCommentLink({ className }: { className?: string }) {
   const { t } = useI18n()
-  const { total, commentsQuery } = useCommentSessionState()
+  const { publicCommentCount, commentsQuery } = useCommentSessionState()
   return <a href="#article-comments" className={cn(controlClassName, className)} onClick={event => {
     if(event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const section = document.getElementById("article-comments")
@@ -28,7 +28,7 @@ export function ArticleCommentLink({ className }: { className?: string }) {
   }}>
     <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
     <span>{t.discussion}</span>
-    {commentsQuery.isSuccess ? <span className="font-mono tabular-nums">{total}</span> : null}
+    {commentsQuery.isSuccess ? <span className="font-mono tabular-nums">{publicCommentCount}</span> : null}
   </a>
 }
 
