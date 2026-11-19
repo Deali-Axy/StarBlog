@@ -11,6 +11,11 @@ public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment> {
         builder.HasKey(comment => comment.Id);
         builder.Property(comment => comment.Id).HasMaxLength(32);
         builder.Property(comment => comment.PostId).HasMaxLength(32).IsRequired();
+        builder.Property(comment => comment.DisplayName).HasMaxLength(64).IsRequired().HasDefaultValue("匿名");
+        builder.Property(comment => comment.ContactEmail).HasMaxLength(256);
+        builder.Property(comment => comment.Url).HasMaxLength(512);
+        builder.Property(comment => comment.UserId).HasMaxLength(32);
+        builder.Property(comment => comment.AuthorKind).HasMaxLength(16).IsRequired().HasDefaultValue(CommentAuthorKinds.Guest);
         builder.Property(comment => comment.Content).IsRequired();
         builder.HasIndex(comment => comment.PostId);
         builder.HasOne(comment => comment.Parent)
@@ -24,7 +29,7 @@ public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment> {
     }
 }
 
-/// <summary>匿名用户映射，邮箱唯一。</summary>
+/// <summary>遗留匿名用户映射，邮箱唯一。发表路径不再写入。</summary>
 public sealed class AnonymousUserConfiguration : IEntityTypeConfiguration<AnonymousUser> {
     public void Configure(EntityTypeBuilder<AnonymousUser> builder) {
         builder.ToTable("anonymous_user");
@@ -33,5 +38,16 @@ public sealed class AnonymousUserConfiguration : IEntityTypeConfiguration<Anonym
         builder.Property(user => user.Name).HasMaxLength(128).IsRequired();
         builder.Property(user => user.Email).HasMaxLength(256).IsRequired();
         builder.HasIndex(user => user.Email).IsUnique();
+    }
+}
+
+/// <summary>回复通知订阅；Email 规范化后唯一。</summary>
+public sealed class CommentNotificationSubscriptionConfiguration : IEntityTypeConfiguration<CommentNotificationSubscription> {
+    public void Configure(EntityTypeBuilder<CommentNotificationSubscription> builder) {
+        builder.ToTable("comment_notification_subscription");
+        builder.HasKey(subscription => subscription.Email);
+        builder.Property(subscription => subscription.Email).HasMaxLength(256).IsRequired();
+        builder.Property(subscription => subscription.ConfirmToken).HasMaxLength(64).IsRequired();
+        builder.HasIndex(subscription => subscription.ConfirmToken).IsUnique();
     }
 }

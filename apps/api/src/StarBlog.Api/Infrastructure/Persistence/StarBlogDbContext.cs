@@ -34,6 +34,7 @@ public sealed class StarBlogDbContext : DbContext {
     public DbSet<PostPublication> PostPublications => Set<PostPublication>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<AnonymousUser> AnonymousUsers => Set<AnonymousUser>();
+    public DbSet<CommentNotificationSubscription> CommentNotificationSubscriptions => Set<CommentNotificationSubscription>();
     public DbSet<VisitRecord> VisitRecords => Set<VisitRecord>();
 
     /// <summary>自动发现当前程序集中各模块的实体配置。</summary>

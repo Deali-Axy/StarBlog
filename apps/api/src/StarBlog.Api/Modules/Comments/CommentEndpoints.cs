@@ -5,15 +5,16 @@ using StarBlog.Api.Shared;
 namespace StarBlog.Api.Modules.Comments;
 
 /// <summary>
-/// 公开评论、OTP 与管理端审核。
+/// 公开评论、回复通知订阅与管理端审核。
 /// </summary>
 public static class CommentEndpoints {
     public static IEndpointRouteBuilder MapCommentEndpoints(this IEndpointRouteBuilder endpoints) {
         var comments = endpoints.MapGroup("/api/v1/comments").WithTags("comment").WithGroupName("comment");
         comments.MapGet("/", ListPublic).AllowAnonymous();
         comments.MapGet("/by-post/{postId}", Tree).AllowAnonymous();
-        comments.MapPost("/email-otp", SendOtp).AllowAnonymous();
         comments.MapPost("/", Create).AllowAnonymous();
+        comments.MapPost("/notification-subscription", Subscribe).AllowAnonymous();
+        comments.MapPost("/notification-subscription/confirm", ConfirmSubscription).AllowAnonymous();
 
         var admin = endpoints.MapGroup("/api/v1/admin/comments")
             .RequireAuthorization(AuthPolicies.Admin)
@@ -44,21 +45,43 @@ public static class CommentEndpoints {
     private static Task<IReadOnlyList<CommentResponse>> Tree(string postId, CommentOperations operations, CancellationToken cancellationToken) =>
         operations.GetTreeAsync(postId, cancellationToken);
 
-    private static async Task<IResult> SendOtp([FromQuery] string email, CommentOperations operations, CancellationToken cancellationToken) {
-        if (!CommentOperations.IsValidEmail(email)) return HttpErrors.BadRequest("提供的邮箱地址无效");
-        var (sent, _, message) = await operations.GenerateOtpAsync(email, cancellationToken);
-        return sent ? Results.Ok(new { message }) : HttpErrors.BadRequest(message);
-    }
-
     private static async Task<IResult> Create(
         [FromBody] CommentCreateRequest request,
         HttpContext context,
         CommentOperations operations,
         CancellationToken cancellationToken) {
-        if (!operations.VerifyOtp(request.Email, request.EmailOtp)) return HttpErrors.BadRequest("验证码无效");
         var ip = context.Connection.RemoteIpAddress?.ToString();
-        var (comment, message) = await operations.AddAsync(request, ip, context.Request.Headers.UserAgent, cancellationToken);
+        var (comment, error, statusCode, message) = await operations.AddAsync(
+            request,
+            ip,
+            context.Request.Headers.UserAgent,
+            userId: null,
+            cancellationToken);
+        if (error != null) {
+            return statusCode switch {
+                StatusCodes.Status409Conflict => HttpErrors.Conflict(error),
+                StatusCodes.Status429TooManyRequests => HttpErrors.TooManyRequests(error),
+                _ => HttpErrors.BadRequest(error)
+            };
+        }
+
         return Results.Ok(new { comment, message });
+    }
+
+    private static async Task<IResult> Subscribe(
+        [FromBody] CommentNotificationSubscribeRequest request,
+        CommentOperations operations,
+        CancellationToken cancellationToken) {
+        var (ok, message) = await operations.SubscribeAsync(request.Email, cancellationToken);
+        return ok ? Results.Ok(new { message }) : HttpErrors.BadRequest(message);
+    }
+
+    private static async Task<IResult> ConfirmSubscription(
+        [FromBody] CommentNotificationConfirmRequest request,
+        CommentOperations operations,
+        CancellationToken cancellationToken) {
+        var (ok, message) = await operations.ConfirmSubscriptionAsync(request.Token, cancellationToken);
+        return ok ? Results.Ok(new { message }) : HttpErrors.BadRequest(message);
     }
 
     private static async Task<IResult> Accept(string id, [FromBody] CommentDecisionRequest? request, CommentOperations operations, CancellationToken cancellationToken) {

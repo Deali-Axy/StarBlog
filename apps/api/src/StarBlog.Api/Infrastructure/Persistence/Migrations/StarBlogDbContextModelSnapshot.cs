@@ -142,6 +142,19 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("anonymous_user_id");
 
+                    b.Property<string>("AuthorKind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("guest")
+                        .HasColumnName("author_kind");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("contact_email");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("TEXT")
@@ -150,6 +163,14 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedTime")
                         .HasColumnType("TEXT")
                         .HasColumnName("created_time");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("匿名")
+                        .HasColumnName("display_name");
 
                     b.Property<bool>("IsNeedAudit")
                         .HasColumnType("INTEGER")
@@ -173,9 +194,19 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("updated_time");
 
+                    b.Property<string>("Url")
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("url");
+
                     b.Property<string>("UserAgent")
                         .HasColumnType("TEXT")
                         .HasColumnName("user_agent");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("user_id");
 
                     b.Property<bool>("Visible")
                         .HasColumnType("INTEGER")
@@ -194,6 +225,41 @@ namespace StarBlog.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_comment_post_id");
 
                     b.ToTable("comment", (string)null);
+                });
+
+            modelBuilder.Entity("StarBlog.Api.Modules.Comments.Domain.CommentNotificationSubscription", b =>
+                {
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("email");
+
+                    b.Property<string>("ConfirmToken")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("confirm_token");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Email")
+                        .HasName("pk_comment_notification_subscription");
+
+                    b.HasIndex("ConfirmToken")
+                        .IsUnique()
+                        .HasDatabaseName("ix_comment_notification_subscription_confirm_token");
+
+                    b.ToTable("comment_notification_subscription", (string)null);
                 });
 
             modelBuilder.Entity("StarBlog.Api.Modules.Configuration.Domain.ConfigItem", b =>

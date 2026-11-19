@@ -61,33 +61,30 @@ public sealed class ContentAndCommentsFeatureTests : IClassFixture<StarBlogApiFa
     public async Task Visible_reply_enqueues_notification_with_dedup() {
         using var scope = _factory.Services.CreateScope();
         var operations = scope.ServiceProvider.GetRequiredService<CommentOperations>();
-        var parentOtpResult = await operations.GenerateOtpAsync("parent@example.com", CancellationToken.None);
-        Assert.False(string.IsNullOrWhiteSpace(parentOtpResult.Otp));
-        await operations.AddAsync(new CommentCreateRequest {
+        var db = scope.ServiceProvider.GetRequiredService<StarBlogDbContext>();
+
+        var parentResult = await operations.AddAsync(new CommentCreateRequest {
             PostId = "testpost00000001",
             Content = "parent comment",
             UserName = "Parent",
             Email = "parent@example.com",
-            EmailOtp = parentOtpResult.Otp!
-        }, "127.0.0.1", "test", CancellationToken.None);
+            NotifyOnReply = true
+        }, "127.0.0.1", "test", cancellationToken: CancellationToken.None);
+        Assert.Null(parentResult.Error);
 
-        var parentId = scope.ServiceProvider.GetRequiredService<StarBlogDbContext>().Comments
-            .Where(comment => comment.Content == "parent comment")
-            .Select(comment => comment.Id)
-            .First();
+        var subscription = db.CommentNotificationSubscriptions.Single(item => item.Email == "parent@example.com");
+        Assert.True((await operations.ConfirmSubscriptionAsync(subscription.ConfirmToken, CancellationToken.None)).Ok);
 
-        var replyOtpResult = await operations.GenerateOtpAsync("child@example.com", CancellationToken.None);
         var replyResult = await operations.AddAsync(new CommentCreateRequest {
             PostId = "testpost00000001",
-            ParentId = parentId,
+            ParentId = parentResult.Comment!.Id,
             Content = "child reply",
             UserName = "Child",
-            Email = "child@example.com",
-            EmailOtp = replyOtpResult.Otp!
-        }, "127.0.0.1", "test", CancellationToken.None);
-        var reply = replyResult.Comment;
+            Email = "child@example.com"
+        }, "127.0.0.1", "test", cancellationToken: CancellationToken.None);
+        Assert.Null(replyResult.Error);
+        var reply = replyResult.Comment!;
 
-        var db = scope.ServiceProvider.GetRequiredService<StarBlogDbContext>();
         var messages = db.OutboxMessages.AsNoTracking().ToList();
         Assert.Contains(messages, message => message.DedupKey == $"comment-reply:{reply.Id}" && message.Status == OutboxStatus.Pending);
     }

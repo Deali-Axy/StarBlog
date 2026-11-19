@@ -23,4 +23,8 @@ public static class HttpErrors {
     /// <summary>返回 422 Unprocessable Entity。</summary>
     public static IResult Unprocessable(string detail) =>
         Results.Problem(statusCode: StatusCodes.Status422UnprocessableEntity, title: "Unprocessable Entity", detail: detail);
+
+    /// <summary>返回 429 Too Many Requests。</summary>
+    public static IResult TooManyRequests(string detail) =>
+        Results.Problem(statusCode: StatusCodes.Status429TooManyRequests, title: "Too Many Requests", detail: detail);
 }

@@ -25,7 +25,7 @@ builder.Services.AddNotificationsModule(builder.Configuration);
 builder.Services.AddLinksModule();
 builder.Services.AddMediaModule();
 builder.Services.AddContentModule(builder.Configuration);
-builder.Services.AddCommentsModule();
+builder.Services.AddCommentsModule(builder.Configuration);
 builder.Services.AddAnalyticsModule();
 builder.Services.AddSiteModule();
 

@@ -4,8 +4,10 @@ namespace StarBlog.Api.Modules.Comments;
 /// Comments 模块注册。
 /// </summary>
 public static class CommentsModule {
-    public static IServiceCollection AddCommentsModule(this IServiceCollection services) {
+    public static IServiceCollection AddCommentsModule(this IServiceCollection services, IConfiguration configuration) {
+        services.Configure<CommentOptions>(configuration.GetSection(CommentOptions.SectionName));
         services.AddSingleton<CommentFilter>();
+        services.AddSingleton<CommentRateLimiter>();
         services.AddScoped<CommentOperations>();
         return services;
     }

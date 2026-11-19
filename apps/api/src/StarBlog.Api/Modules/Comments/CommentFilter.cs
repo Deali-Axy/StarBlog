@@ -28,6 +28,14 @@ public sealed class CommentFilter {
     public bool ContainsBadWord(string content) =>
         _words.Count > 0 && _words.Any(word => content.Contains(word, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>测试用：从显式词表构造，避免与 DI 构造函数冲突。</summary>
+    public static CommentFilter FromWords(IEnumerable<string> words) =>
+        new(words.Where(value => !string.IsNullOrWhiteSpace(value)).ToHashSet(StringComparer.OrdinalIgnoreCase));
+
+    private CommentFilter(HashSet<string> words) {
+        _words = words;
+    }
+
     private sealed class WordItem {
         public string Value { get; set; } = string.Empty;
     }
