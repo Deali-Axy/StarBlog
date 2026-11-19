@@ -91,4 +91,23 @@ public sealed class AuthorizationPolicyTests {
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
         Assert.Equal(UserRoles.Admin, jwt.Claims.First(claim => claim.Type == AuthClaimTypes.Role).Value);
     }
+
+    [Fact]
+    public async Task Real_admin_jwt_can_access_admin_comments() {
+        await using var factory = new StarBlogApiFactory { UseJwtAuthentication = true };
+        var client = factory.CreateClient();
+        await client.PostAsJsonAsync("/api/v1/site/initialization", new {
+            username = "admin",
+            password = "password123",
+            host = "http://localhost",
+            defaultRender = "frontend"
+        });
+        var login = await client.PostAsJsonAsync("/api/v1/auth/tokens", new { username = "admin", password = "password123" });
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(token));
+
+        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        var comments = await client.GetAsync("/api/v1/admin/comments?page=1&pageSize=10");
+        Assert.Equal(HttpStatusCode.OK, comments.StatusCode);
+    }
 }

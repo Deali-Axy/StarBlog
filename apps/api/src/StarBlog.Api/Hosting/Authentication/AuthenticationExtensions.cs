@@ -18,6 +18,8 @@ public static class AuthenticationExtensions {
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
             .AddJwtBearer(options => {
+                // Keep JWT claim types as issued (e.g. "role", not ClaimTypes.Role) so AuthPolicies match.
+                options.MapInboundClaims = false;
                 options.TokenValidationParameters = new TokenValidationParameters {
                     ValidateAudience = true,
                     ValidateLifetime = true,
@@ -26,7 +28,9 @@ public static class AuthenticationExtensions {
                     ValidIssuer = auth.Jwt.Issuer,
                     ValidAudience = auth.Jwt.Audience,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(auth.Jwt.Key)),
-                    ClockSkew = TimeSpan.Zero
+                    ClockSkew = TimeSpan.Zero,
+                    RoleClaimType = AuthClaimTypes.Role,
+                    NameClaimType = "user_name"
                 };
             });
 

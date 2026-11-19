@@ -17,6 +17,12 @@ namespace StarBlog.Api.Tests.Infrastructure;
 public sealed class StarBlogApiFactory : WebApplicationFactory<Program> {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "starblog-tests", Guid.NewGuid().ToString("N"));
 
+    /// <summary>在默认测试服务之后追加配置（须在首次解析 Services 前设置）。</summary>
+    public Action<IServiceCollection>? ConfigureTestServices { get; set; }
+
+    /// <summary>为 true 时保留 JwtBearer，不注入 TestAuth（用于真实 JWT 验收）。</summary>
+    public bool UseJwtAuthentication { get; set; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder) {
         Directory.CreateDirectory(_directory);
         Directory.CreateDirectory(Path.Combine(_directory, "wwwroot"));
@@ -45,12 +51,16 @@ public sealed class StarBlogApiFactory : WebApplicationFactory<Program> {
             }
 
             services.AddSingleton<IEmailSender, NullEmailSender>();
-            services.AddAuthentication(options => {
-                    options.DefaultAuthenticateScheme = TestAuthHandler.SchemeName;
-                    options.DefaultChallengeScheme = TestAuthHandler.SchemeName;
-                    options.DefaultScheme = TestAuthHandler.SchemeName;
-                })
-                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
+            if (!UseJwtAuthentication) {
+                services.AddAuthentication(options => {
+                        options.DefaultAuthenticateScheme = TestAuthHandler.SchemeName;
+                        options.DefaultChallengeScheme = TestAuthHandler.SchemeName;
+                        options.DefaultScheme = TestAuthHandler.SchemeName;
+                    })
+                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
+            }
+
+            ConfigureTestServices?.Invoke(services);
         });
     }
 

@@ -32,7 +32,7 @@ StarBlog.Api 的 Swagger UI 默认地址为 `http://localhost:5039/swagger`。�
 
 ## 角色与重新登录
 
-管理接口使用授权策略 `Admin`，JWT 必须包含自定义 claim `role=admin`。读者令牌（`role=reader`）访问 `/api/v1/admin/*` 或文章写接口会返回 403。
+管理接口使用授权策略 `Admin`，JWT 必须包含自定义 claim `role=admin`（API 关闭了 JwtBearer 默认 inbound claim 映射，因此 claim 类型保持为字面量 `role`，不会变成 `ClaimTypes.Role`）。读者令牌（`role=reader`）访问 `/api/v1/admin/*` 或文章写接口会返回 403。
 
 升级到带角色拆分的版本后，**已签发的旧 JWT 没有 `role` claim，管理端需重新登录**（令牌默认 7 天有效）。`GET /api/v1/users/me` 仍接受任意已认证用户，并在响应中返回 `role`。
 
