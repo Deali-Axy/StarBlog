@@ -60,7 +60,14 @@ public static class WebFrameworkExtensions {
 
         app.UseForwardedHeaders();
         app.UseResponseCompression();
-        app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions {
+            OnPrepareResponse = context => {
+                if (context.Context.Request.Path.StartsWithSegments("/media/photography") &&
+                    context.Context.Response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status206PartialContent or StatusCodes.Status304NotModified) {
+                    context.Context.Response.Headers.CacheControl = "public, max-age=86400";
+                }
+            }
+        });
         app.UseRouting();
         app.UseCors();
         app.UseAuthentication();

@@ -42,13 +42,16 @@ public static class MediaEndpoints {
     private static async Task<IResult> GetThumbAsync(
         string id,
         MediaOperations operations,
+        HttpResponse response,
         [FromQuery] int width = 300,
         [FromQuery] int quality = 85,
         CancellationToken cancellationToken = default) {
         if (width is < 1 or > 2000) return HttpErrors.BadRequest("width 参数范围为 1-2000");
         if (quality is < 1 or > 100) return HttpErrors.BadRequest("quality 参数范围为 1-100");
-        var data = await operations.GetThumbAsync(id, width, quality, cancellationToken);
-        return data == null ? HttpErrors.NotFound($"图片 {id} 不存在") : Results.File(data, "image/jpeg");
+        var thumbnail = await operations.GetThumbAsync(id, width, quality, cancellationToken);
+        if (thumbnail == null) return HttpErrors.NotFound($"图片 {id} 不存在");
+        response.Headers.CacheControl = "public, max-age=604800";
+        return Results.File(thumbnail.Bytes, "image/jpeg", entityTag: thumbnail.EntityTag);
     }
 
     private static async Task<IResult> CreateAsync(

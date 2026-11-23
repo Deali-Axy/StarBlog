@@ -27,12 +27,14 @@ public sealed class MediaOperations : IPhotoCatalog {
     private readonly IFileStorage _storage;
     private readonly IAppPathProvider _paths;
     private readonly IClock _clock;
+    private readonly PhotoThumbnailCache _thumbnails;
 
-    public MediaOperations(StarBlogDbContext db, IFileStorage storage, IAppPathProvider paths, IClock clock) {
+    public MediaOperations(StarBlogDbContext db, IFileStorage storage, IAppPathProvider paths, IClock clock, PhotoThumbnailCache thumbnails) {
         _db = db;
         _storage = storage;
         _paths = paths;
         _clock = clock;
+        _thumbnails = thumbnails;
     }
 
     /// <summary>分页列出全部图片，按创建时间倒序。</summary>
@@ -107,15 +109,17 @@ public sealed class MediaOperations : IPhotoCatalog {
         return true;
     }
 
-    /// <summary>生成 JPEG 缩略图。</summary>
-    public async Task<byte[]?> GetThumbAsync(string id, int width, int quality, CancellationToken cancellationToken) {
+    /// <summary>读取或生成 JPEG 缩略图。</summary>
+    internal async Task<PhotoThumbnail?> GetThumbAsync(string id, int width, int quality, CancellationToken cancellationToken) {
         var photo = await _db.Photos.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
         if (photo == null) return null;
-        var path = PhysicalPath(photo);
-        if (!File.Exists(path)) return null;
+        return await _thumbnails.GetAsync(PhysicalPath(photo), width, quality, cancellationToken);
+    }
+
+    internal static async Task<byte[]> EncodeThumbnailAsync(string path, int width, int quality, CancellationToken cancellationToken) {
         using var image = await Image.LoadAsync<Rgba32>(path, PhotoDecoderOptions, cancellationToken);
         image.Mutate(context => context.AutoOrient().BackgroundColor(Color.White));
-        if (width > 0) image.Mutate(context => context.Resize(width, 0));
+        if (width < image.Width) image.Mutate(context => context.Resize(width, 0));
         await using var memory = new MemoryStream();
         await image.SaveAsJpegAsync(memory, CreateJpegEncoder(quality), cancellationToken);
         return memory.ToArray();

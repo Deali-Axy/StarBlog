@@ -46,8 +46,8 @@ public sealed class MediaFeatureTests : IClassFixture<StarBlogApiFactory> {
         Assert.Equal(HttpStatusCode.OK, thumb.StatusCode);
         Assert.Equal("image/jpeg", thumb.Content.Headers.ContentType?.MediaType);
         using var decodedThumb = Image.Load<Rgba32>(await thumb.Content.ReadAsByteArrayAsync());
-        Assert.Equal(32, decodedThumb.Width);
-        Assert.Equal(32, decodedThumb.Height);
+        Assert.Equal(1, decodedThumb.Width);
+        Assert.Equal(1, decodedThumb.Height);
 
         var featured = await _client.PostAsync($"/api/v1/photos/{id}/featured-photo", null);
         Assert.Equal(HttpStatusCode.OK, featured.StatusCode);
@@ -57,6 +57,46 @@ public sealed class MediaFeatureTests : IClassFixture<StarBlogApiFactory> {
         var deleted = await _client.DeleteAsync($"/api/v1/photos/{id}");
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.False(File.Exists(physical), "删除记录时应同时删除物理文件，避免悬挂媒体");
+        using var missing = await _client.GetAsync($"/api/v1/photos/{id}/thumbnail?width=32&quality=80");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.Null(missing.Headers.CacheControl);
+    }
+
+    [Fact]
+    public async Task Gallery_thumbnail_is_smaller_and_supports_browser_revalidation() {
+        using var form = CreatePhotoForm(await File.ReadAllBytesAsync(FixturePath("landscape.jpg")), "landscape.jpg");
+        using var created = await _client.PostAsync("/api/v1/photos", form);
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var photo = await created.Content.ReadFromJsonAsync<JsonElement>();
+        var id = photo.GetProperty("id").GetString();
+        try {
+            using var client = _factory.CreateAnonymousClient();
+            var url = $"/api/v1/photos/{id}/thumbnail?width=480&quality=72";
+            using var original = await client.GetAsync($"/media/photography/{photo.GetProperty("filePath").GetString()}");
+            Assert.Equal(HttpStatusCode.OK, original.StatusCode);
+            Assert.Equal(TimeSpan.FromDays(1), original.Headers.CacheControl?.MaxAge);
+
+            using var response = await client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.True(response.Headers.CacheControl?.Public);
+            Assert.Equal(TimeSpan.FromDays(7), response.Headers.CacheControl?.MaxAge);
+            var thumbnail = await response.Content.ReadAsByteArrayAsync();
+            Assert.True(thumbnail.Length < (await original.Content.ReadAsByteArrayAsync()).Length);
+            using var image = Image.Load<Rgba32>(thumbnail);
+            Assert.Equal(480, image.Width);
+            Assert.Equal(320, image.Height);
+
+            Assert.NotNull(response.Headers.ETag);
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.IfNoneMatch.Add(response.Headers.ETag);
+            using var unchanged = await client.SendAsync(request);
+            Assert.Equal(HttpStatusCode.NotModified, unchanged.StatusCode);
+            Assert.Equal(response.Headers.CacheControl?.MaxAge, unchanged.Headers.CacheControl?.MaxAge);
+            Assert.Empty(await unchanged.Content.ReadAsByteArrayAsync());
+        }
+        finally {
+            await _client.DeleteAsync($"/api/v1/photos/{id}");
+        }
     }
 
     [Fact]
