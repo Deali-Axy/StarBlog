@@ -91,8 +91,11 @@ public sealed partial class PhotographyNavigationTests {
         await page.EvaluateAsync("scrollTo(0, 600)");
         var anchor = await page.EvaluateAsync<string>("() => { const bottom = document.querySelector('[data-photo-toolbar]').getBoundingClientRect().bottom; return [...document.querySelectorAll('[data-photo-id]')].find(el => el.getBoundingClientRect().bottom > bottom).id }");
         var top = await page.Locator($"#{anchor}").EvaluateAsync<double>("el => el.getBoundingClientRect().top");
+        var image = page.Locator($"#{anchor} img");
+        var originalNode = await image.ElementHandleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "齐行", Exact = true }).ClickAsync();
         await Expect(wall).ToHaveAttributeAsync("data-view", "justified");
+        Assert.True(await image.EvaluateAsync<bool>("(img, original) => img === original", originalNode));
         Assert.InRange(Math.Abs(await page.Locator($"#{anchor}").EvaluateAsync<double>("el => el.getBoundingClientRect().top") - top), 0, 2);
         await SelectDensityAsync(page, "紧凑");
         await page.ReloadAsync();

@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Grid2X2, LayoutGrid, LoaderCircle, Shuffle } from "lucide-react"
+import { Camera, Check, Grid2X2, LayoutGrid, LoaderCircle, Shuffle } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
@@ -11,18 +11,14 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { getRandomPhoto, listPhotos } from "@/lib/api/queries"
 import type { PageResult, PhotoResponse } from "@/lib/api/types"
 import { LightboxImageCache } from "@/lib/photography/image-cache"
-import { photoAspect } from "@/lib/photography/justify"
-import { type PhotoDensity, type PhotoView } from "@/lib/photography/layout"
+import { layoutJustified, photoAspect, targetRowHeight } from "@/lib/photography/justify"
+import { densityScale, layoutMasonry, photoColumns, type PhotoDensity, type PhotoView } from "@/lib/photography/layout"
 import { photoPageSize } from "@/lib/photography/page-size"
 import { routes } from "@/lib/routes"
 import { site } from "@/lib/site"
 import { photoInsetClassName, photographyThemeClassName } from "@/lib/styles"
 import { cn } from "@/lib/utils"
-import type { ComponentType } from "react"
-import type { PhotoWallProps } from "./photo-wall-props"
-import { JustifiedWall } from "./views/justified-wall"
-import { MasonryWall } from "./views/masonry-wall"
-const walls = { masonry: MasonryWall, justified: JustifiedWall } satisfies Record<PhotoView, ComponentType<PhotoWallProps>>
+import { PhotoTile } from "./photo-tile"
 
 type PhotoFilter = "all" | "featured"
 
@@ -266,6 +262,7 @@ function PhotoWall({ photos, view, density, featuredIds, authorName, onOpen, onL
   photos: PhotoResponse[]; view: PhotoView; density: PhotoDensity; featuredIds: ReadonlySet<string>; authorName: string
   onOpen: (id?: string) => void; onLayout: () => void; empty: string
 }) {
+  const { t } = useI18n()
   const frameRef = useRef<HTMLDivElement>(null)
   const [frame, setFrame] = useState({ width: 0, viewport: 0 })
   const [naturalAspects, setNaturalAspects] = useState<Record<string, number>>({})
@@ -287,7 +284,50 @@ function PhotoWall({ photos, view, density, featuredIds, authorName, onOpen, onL
     setNaturalAspects((current) => current[id] === aspect ? current : { ...current, [id]: aspect })
   }, [])
   const aspects = useMemo(() => photos.map((photo) => naturalAspects[photo.id] ?? photoAspect(photo.width, photo.height)), [photos, naturalAspects])
-  const Wall = walls[view]
-  return <div className={cn(photoInsetClassName, "pb-4")}><div ref={frameRef} data-photo-wall data-view={view} data-density={density}><Wall photos={photos} aspects={aspects} frame={frame} density={density} featuredIds={featuredIds} authorName={authorName} onOpen={onOpen} onLayout={onLayout} onDimensions={rememberDimensions} empty={empty} /></div></div>
+  const columns = photoColumns(frame.viewport, density)
+  const layout = useMemo(() => {
+    if (!frame.width) return null
+    const gap = frame.viewport < 640 ? 12 : 24
+    return view === "justified"
+      ? layoutJustified(aspects, frame.width, targetRowHeight(frame.width) * densityScale(density), gap)
+      : layoutMasonry(aspects, frame.width, columns, gap)
+  }, [aspects, frame, view, density, columns])
+
+  useLayoutEffect(() => {
+    if (layout) onLayout()
+  }, [layout, onLayout])
+
+  return (
+    <div className={cn(photoInsetClassName, "pb-4")}>
+      <div ref={frameRef} data-photo-wall data-view={view} data-density={density}>
+        {photos.length === 0 ? (
+          <div className="py-28 text-center text-sm text-muted-foreground">
+            <Camera className="mx-auto mb-4 size-8 opacity-50" /><p>{empty}</p>
+            <Link href={routes.home} className="mt-5 inline-block underline underline-offset-4">{t.backHome}</Link>
+          </div>
+        ) : (
+          <div className={layout ? "relative" : "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 2xl:grid-cols-5"} style={{ height: layout?.height }}>
+            {photos.map((photo, index) => {
+              const box = layout?.boxes[index]
+              return (
+                <PhotoTile
+                  key={photo.id}
+                  photo={photo}
+                  featured={featuredIds.has(photo.id)}
+                  authorName={authorName}
+                  priority={index < (layout ? columns : 5)}
+                  onOpen={onOpen}
+                  onDimensions={rememberDimensions}
+                  className={box ? "absolute" : undefined}
+                  style={box ? { left: box.x, top: box.y, width: box.width, height: box.height } : { aspectRatio: String(aspects[index]) }}
+                  sizes={box ? `${Math.ceil(box.width)}px` : "(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
+                />
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 export { AuthorMark } from "./photo-author-mark"
